@@ -1,0 +1,248 @@
+table fact_orders
+	lineageTag: a013cb84-ef8d-4cc7-bb2e-4a1a2bea04c9
+
+	column order_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 20611d15-7ba9-44c1-be82-fd876d0cc6d5
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: bc118614-7b65-4b09-acbb-793ce54c3af9
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column restaurant_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 3eaab506-3121-47ce-9882-77a9cb0bfff3
+		summarizeBy: none
+		sourceColumn: restaurant_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: ef4dfb76-a725-4c92-ba62-e8af52569989
+		summarizeBy: none
+		sourceColumn: driver_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: b6471520-7c64-42ec-bf73-13fdf692e7d3
+		summarizeBy: none
+		sourceColumn: date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 1c690ad4-1ba9-4413-a70a-7a1d020fb306
+		summarizeBy: none
+		sourceColumn: city_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: c74e458e-b87f-43c1-92d4-1898aac68906
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancellation_reason
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: d3200b8e-a1d4-43a2-b067-072d46c7e44c
+		summarizeBy: none
+		sourceColumn: cancellation_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 58cae634-752e-4466-a707-68b7103d0b22
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_channel
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 24e9bd53-b1be-49f0-979c-fe6dc9685475
+		summarizeBy: none
+		sourceColumn: source_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_code
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 1630387d-1460-4c22-a012-8c83e7998d09
+		summarizeBy: none
+		sourceColumn: promo_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtotal
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 46c1b737-a4be-412a-b9a4-ec5e3aa2bb61
+		summarizeBy: sum
+		sourceColumn: subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 852b89fe-0b10-4154-83fe-b5aa18265298
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tax_amount
+		dataType: double
+		sourceProviderType: double
+		lineageTag: f5b26141-27bd-4a1f-8a1a-02214333b3cc
+		summarizeBy: sum
+		sourceColumn: tax_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_fee
+		dataType: double
+		sourceProviderType: double
+		lineageTag: e9178db0-6b8b-49d6-b2d1-49c37d59b55a
+		summarizeBy: sum
+		sourceColumn: delivery_fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column surge_fee
+		dataType: double
+		sourceProviderType: double
+		lineageTag: e863b8ad-0922-4b36-ad40-162c140f1f30
+		summarizeBy: sum
+		sourceColumn: surge_fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tip_amount
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 68ee4a6e-50f4-4a11-8bab-a0575021eadf
+		summarizeBy: sum
+		sourceColumn: tip_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_amount
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 1577b7ce-45c7-43ac-bacc-0943e6eaa252
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column distance_km
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 3b0f4f7a-e977-4f0c-bdeb-ed4316040c71
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estimated_delivery_minutes
+		dataType: double
+		sourceProviderType: double
+		lineageTag: c990505a-05c1-413a-9554-370c6c967c15
+		summarizeBy: sum
+		sourceColumn: estimated_delivery_minutes
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_delivery_minutes
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 5eb5ca25-336c-47cd-ab85-2c6cdeb93c42
+		summarizeBy: sum
+		sourceColumn: actual_delivery_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_timestamp
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 2e0355d2-c2f2-45f3-b086-3b0e8fb14894
+		summarizeBy: none
+		sourceColumn: order_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_timestamp
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 57954753-fbc4-4d98-af92-7a62938e9331
+		summarizeBy: none
+		sourceColumn: delivered_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_orders = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    fact_orders_Table = gold_Schema{[Name="fact_orders",Kind="Table"]}[Data]
+				in
+				    fact_orders_Table
+

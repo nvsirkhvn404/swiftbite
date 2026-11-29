@@ -1,0 +1,32 @@
+relationship 19237d49-a6f6-6935-8933-61f5c153d023
+	fromColumn: fact_orders.city_sk
+	toColumn: dim_city.city_sk
+
+relationship c2e85120-0dfc-7b8a-aea9-b7f9dd2a98e5
+	fromColumn: fact_orders.customer_sk
+	toColumn: dim_customer.customer_sk
+
+relationship 3af94405-0138-2865-d3e1-fb4dc5a98d24
+	fromColumn: fact_orders.driver_sk
+	toColumn: dim_driver.driver_sk
+
+relationship 4be86efe-4c4f-3205-8fbf-d775e64a1130
+	fromColumn: fact_orders.date_sk
+	toColumn: DateTable.'Date SK'
+
+relationship 8e4b4c27-9a8c-8e99-0a95-f53d0fa467d0
+	fromColumn: fact_orders.restaurant_sk
+	toColumn: dim_restaurant.restaurant_sk
+
+relationship 7e54a7a0-473e-af74-278d-d6204d55123b
+	fromColumn: fact_order_items.order_id
+	toColumn: fact_orders.order_id
+
+relationship 805f2c4e-dc1f-e49e-63c5-8942cdfdd288
+	fromColumn: fact_payments.order_id
+	toColumn: fact_orders.order_id
+
+relationship 5699278b-cc1c-dd1a-f2de-ac7dd5490c67
+	fromColumn: fact_support_tickets.order_id
+	toColumn: fact_orders.order_id
+

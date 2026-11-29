@@ -1,0 +1,85 @@
+table dim_date
+	lineageTag: 0d6bddf3-1b06-436f-8d9d-dee3038dfccf
+
+	column full_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: c4b07f9d-e032-4bfd-8608-5ef850144a6d
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 81a8750f-923a-4e24-932a-e1a4a66abe6d
+		summarizeBy: sum
+		sourceColumn: date_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 8c5398a9-85d2-458f-8839-93932740839c
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 27533bec-4eef-44c6-85b0-4c04f0497a61
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 387263d9-817a-4d0b-a835-080a105cfc2c
+		summarizeBy: sum
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 409c1977-a613-486b-97d7-66c9b7484ecb
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 2db22ec2-531d-4b4e-a9e0-29a6673a3f68
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_date_Table = gold_Schema{[Name="dim_date",Kind="Table"]}[Data]
+				in
+				    dim_date_Table
+

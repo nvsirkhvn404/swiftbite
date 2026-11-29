@@ -1,0 +1,42 @@
+table dim_city
+	lineageTag: 4c454591-c648-4257-9457-67f25680b063
+
+	column city_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 6b243300-32d5-45ca-bf9f-f6fa7365a36f
+		summarizeBy: none
+		sourceColumn: city_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 294e47f9-47d7-4cb8-9f11-4d655ea46fa4
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 5103e99b-91cd-4fd3-9b5f-1316a3b8b6f2
+		summarizeBy: none
+		sourceColumn: city_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_city = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_city_Table = gold_Schema{[Name="dim_city",Kind="Table"]}[Data]
+				in
+				    dim_city_Table
+

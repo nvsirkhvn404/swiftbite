@@ -1,0 +1,107 @@
+table fact_payments
+	lineageTag: 157d2867-562e-439c-936e-04c64f8d251b
+
+	column payment_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 9eaf9392-b3d6-484e-9b10-1e703d0dbc8a
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 63f392e4-7906-43be-aa88-c3e81d754128
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_timestamp
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 4a6d8fdb-d329-4ef3-a63f-9e93740d52fe
+		summarizeBy: none
+		sourceColumn: payment_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 22055d53-1843-41cc-b5ad-748128ae48a7
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: c78d4df5-f8fc-4f4f-841c-46be1f2a63a9
+		summarizeBy: none
+		sourceColumn: payment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_amount
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 9f36a852-5562-4c78-b37b-d9c35bbaeba0
+		summarizeBy: sum
+		sourceColumn: transaction_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gateway
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 4799c273-e7fb-482a-9d90-e78d3b4f05ce
+		summarizeBy: none
+		sourceColumn: gateway
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 465eb18b-8346-4cc6-b2e6-d7649e27f08b
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column failure_reason
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e10a2b7b-3a10-4fb7-b006-130f3813bbc4
+		summarizeBy: none
+		sourceColumn: failure_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_reference
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 75a132c3-c0e5-41fe-abc9-3e9fef959cd8
+		summarizeBy: none
+		sourceColumn: transaction_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_payments = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    fact_payments_Table = gold_Schema{[Name="fact_payments",Kind="Table"]}[Data]
+				in
+				    fact_payments_Table
+

@@ -1,0 +1,167 @@
+table dim_restaurant
+	lineageTag: fcc75e9b-5048-4ea4-b7d5-43c228ad0705
+
+	column restaurant_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f2da98e3-3ff1-44ce-896d-248892624fcb
+		summarizeBy: none
+		sourceColumn: restaurant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column restaurant_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: bcbe0313-c443-4dcf-9c1e-75d91910af7f
+		summarizeBy: none
+		sourceColumn: restaurant_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column owner_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 8e6f9419-ec63-416e-b248-b5ec14c84eba
+		summarizeBy: none
+		sourceColumn: owner_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f135be98-9a7c-4c37-9c6c-f712470d6486
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: a54412ba-08d2-4de9-a313-830d6109d135
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuisine_primary
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 9b38967e-e156-4577-af0b-0aeecea9d4ba
+		summarizeBy: none
+		sourceColumn: cuisine_primary
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuisine_secondary
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 1ec7931a-8e8a-4156-8986-311f31bd7722
+		summarizeBy: none
+		sourceColumn: cuisine_secondary
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 88b00421-e9c0-4049-92a4-426c742e024b
+		summarizeBy: none
+		sourceColumn: rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column review_count
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 517a7512-1e35-4e1d-9dfc-71e9f4f4d348
+		summarizeBy: none
+		sourceColumn: review_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column average_order_value
+		dataType: double
+		sourceProviderType: double
+		lineageTag: b11a0506-f250-4771-9041-c2e39268a256
+		summarizeBy: none
+		sourceColumn: average_order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column opening_time
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 82463f72-d3e3-4751-bb5e-0bfbfe4201f9
+		summarizeBy: none
+		sourceColumn: opening_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_time
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: cf9431dd-6447-4395-9c1e-a07c4496f148
+		summarizeBy: none
+		sourceColumn: closing_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column restaurant_segment
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 018a97e8-6aab-461b-8189-ce772a06f7fe
+		summarizeBy: none
+		sourceColumn: restaurant_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column onboarding_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: 3eb1c236-ecf0-43c1-9ae8-bfa2311b255f
+		summarizeBy: none
+		sourceColumn: onboarding_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 978292c5-d1ff-43d1-afcd-2bae9c039a42
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column restaurant_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: c2ee9bef-bbc9-4751-b3c1-db3840c0aa64
+		summarizeBy: none
+		sourceColumn: restaurant_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_restaurant = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_restaurant_Table = gold_Schema{[Name="dim_restaurant",Kind="Table"]}[Data]
+				in
+				    dim_restaurant_Table
+

@@ -1,0 +1,125 @@
+table fact_support_tickets
+	lineageTag: b48011c9-2396-4688-98a0-f2e75b043ad6
+
+	column ticket_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 14b288e5-3f14-450c-8ba8-86c810b131cd
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f4836b9d-cdb1-4690-86ea-e0199b5db486
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 387d4766-cd46-4434-a1d0-f21ac61d3385
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_timestamp
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: c57ce92b-be6e-4c77-adf8-10c66786c28b
+		summarizeBy: none
+		sourceColumn: created_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolved_timestamp
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 5203f0ab-cbca-4cce-8b22-4991af672949
+		summarizeBy: none
+		sourceColumn: resolved_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_type
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: a308afa1-9a84-4d17-92d6-457717e08f9f
+		summarizeBy: none
+		sourceColumn: issue_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: dac4f413-b031-4427-aa59-4a4eede7f184
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 36359650-9a27-4137-a8a3-e6e4b2959aa3
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 077d282a-80a8-4927-a1a8-b09cd2dacd2a
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: ad5005b2-6d6d-4ab0-a9c6-ee4d9376e74a
+		summarizeBy: none
+		sourceColumn: resolution_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_satisfaction
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 71067a86-b09f-41a0-8d8f-fd22af21a551
+		summarizeBy: sum
+		sourceColumn: customer_satisfaction
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: fff31de6-1544-4502-a075-21c897541d87
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_support_tickets = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    fact_support_tickets_Table = gold_Schema{[Name="fact_support_tickets",Kind="Table"]}[Data]
+				in
+				    fact_support_tickets_Table
+

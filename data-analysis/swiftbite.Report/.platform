@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "swiftbite"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d5075392-3d92-4c38-9a57-a40cbb1d1e1d"
+  }
+}

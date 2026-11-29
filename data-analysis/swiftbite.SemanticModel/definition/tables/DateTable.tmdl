@@ -1,0 +1,75 @@
+table DateTable
+	lineageTag: bd7aec75-d307-4ef5-bc95-3156ab69a45c
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: Short Date
+		lineageTag: cb527c66-8338-4176-8706-cd61c84ac67f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date SK' = VALUE(FORMAT(DateTable[Date], "yyyymmdd"))
+		lineageTag: 3cd52c5a-80e4-484a-bf0c-6d81b0be11bb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Year = YEAR(DateTable[Date])
+		formatString: 0
+		lineageTag: 786abffc-71de-4581-88ea-3e3fe2185ebe
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = MONTH(DateTable[Date])
+		formatString: 0
+		lineageTag: c2b9c5b1-a7f1-4a31-b9af-688175586c89
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Month' = DAY(DateTable[Date])
+		formatString: 0
+		lineageTag: 80b3ae0d-f26f-480f-b048-5568a192033c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name' = FORMAT(DateTable[Date], "dddd")
+		lineageTag: b04fd803-87c7-4c62-9113-c9472e04873e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend' = WEEKDAY(DateTable[Date], 2) >= 6
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c21b6c47-33b0-4dae-9fa2-7834b42fe71b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name' = FORMAT(DateTable[Date], "MMMM")
+		lineageTag: 9ccaa172-9891-40e3-a3b9-62e4152730bb
+		summarizeBy: none
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DateTable = calculated
+		mode: import
+		source =
+				CALENDAR(
+				    MIN(dim_date[full_date]),
+				    MAX(dim_date[full_date])
+				)
+
+	annotation PBI_Id = 44344c0ab6664a9baaad9b67c66e486e
+

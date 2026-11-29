@@ -1,0 +1,139 @@
+table dim_driver
+	lineageTag: 13ee2ec8-a126-446b-bcdd-5ab9eb062588
+
+	column driver_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 8cf16f6a-8309-4653-82fc-22dd6af6dd8c
+		summarizeBy: none
+		sourceColumn: driver_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e610fa0f-5be2-43c2-80ae-47b5cdfd5e3e
+		summarizeBy: none
+		sourceColumn: first_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 16f02e94-06a0-46d6-a7ab-6e10c4cfd2f2
+		summarizeBy: none
+		sourceColumn: last_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column phone
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: ad99169a-3a56-4d8f-8ea3-9a45b33202d1
+		summarizeBy: none
+		sourceColumn: phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: dcda9d2b-cdfa-4b0b-9e08-6b723b4dab78
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e421153d-687f-43d3-92aa-b934fdb68a92
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_type
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 3c8712ca-9bf8-4e8e-9401-27fecd841c6b
+		summarizeBy: none
+		sourceColumn: vehicle_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column joining_date
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: b88070b3-49c9-40b7-b21e-238072c61c84
+		summarizeBy: none
+		sourceColumn: joining_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column employment_status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e852f54c-7dd6-4dec-b365-4f810968d21f
+		summarizeBy: none
+		sourceColumn: employment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 782f9701-32c3-46e3-8d21-b01e3b6210a7
+		summarizeBy: none
+		sourceColumn: rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_deliveries
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: b85df576-8a19-4112-81c6-bd2a811ed15b
+		summarizeBy: none
+		sourceColumn: total_deliveries
+
+		annotation SummarizationSetBy = Automatic
+
+	column bank_account_status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 71778a00-58b7-4f41-bba9-ed14f249a98f
+		summarizeBy: none
+		sourceColumn: bank_account_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 074c6f68-4a1e-4485-9609-2a018b52c06f
+		summarizeBy: none
+		sourceColumn: driver_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_driver = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_driver_Table = gold_Schema{[Name="dim_driver",Kind="Table"]}[Data]
+				in
+				    dim_driver_Table
+

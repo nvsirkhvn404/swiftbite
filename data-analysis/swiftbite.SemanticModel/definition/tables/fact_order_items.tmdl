@@ -1,0 +1,93 @@
+table fact_order_items
+	lineageTag: d7103b85-1f52-44f5-8eed-5e1c958b0f9f
+
+	column order_item_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 824c602e-ceaa-4d0c-9fa3-9adc21992078
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 6d6629bb-e691-4908-8900-857f9556e438
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: d870bc67-f488-4a84-9225-2b457671df83
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: cdfc3a70-1161-46cc-ad3d-9bf106bdd5bc
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 9ab3b6cb-6d00-49e3-87c8-3800cbaca4d6
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 1f64c376-86fd-4f72-8ea4-aa214574f400
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_discount
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 7fc84299-06da-44d7-bc42-4c514ff32c2e
+		summarizeBy: sum
+		sourceColumn: item_discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column line_total
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 0a053ade-1c8a-4b91-b333-b2aaa0bcbbcb
+		summarizeBy: sum
+		sourceColumn: line_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_order_items = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    fact_order_items_Table = gold_Schema{[Name="fact_order_items",Kind="Table"]}[Data]
+				in
+				    fact_order_items_Table
+

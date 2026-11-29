@@ -1,0 +1,31 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_city","dim_customer","dim_date","dim_driver","dim_restaurant","fact_order_items","fact_orders","fact_payments","fact_support_tickets"]
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table DateTable
+ref table dim_city
+ref table dim_customer
+ref table dim_date
+ref table dim_driver
+ref table dim_restaurant
+ref table fact_order_items
+ref table fact_orders
+ref table fact_payments
+ref table fact_support_tickets
+
+ref cultureInfo en-US
+

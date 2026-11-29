@@ -1,0 +1,117 @@
+table dim_customer
+	lineageTag: aeb032d7-4712-4ab6-8116-69193306c84f
+
+	column customer_sk
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: a7607a5a-45f7-4332-ad64-2fd4fa36eb89
+		summarizeBy: none
+		sourceColumn: customer_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 661130d6-e6c3-4655-b5fd-6635fef06d28
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: daf18c9a-5ba6-4f14-ad40-3765c6ce858a
+		summarizeBy: none
+		sourceColumn: first_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_name
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 212e0eac-8d5f-4408-9d76-9cdd681f1807
+		summarizeBy: none
+		sourceColumn: last_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: d346ef38-672e-4b2c-b152-43ff6bfab53f
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 885266e1-2377-4882-a25e-0465eccd8a64
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column preferred_payment_method
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 24d4ad6f-5fe7-42e4-95c4-15376e7b79ad
+		summarizeBy: none
+		sourceColumn: preferred_payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_status
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 262cee05-dc29-4b24-a2f4-2e7d90a8312b
+		summarizeBy: none
+		sourceColumn: account_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: bccde44c-cad1-4b4f-aa44-44292c0d3fb3
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_to
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 2cf2bacb-4c15-40d7-9183-9f34101bfd3b
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 25de3522-3cf8-4a2e-b94c-ef7db87384da
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: directQuery
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
+				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
+				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
+				    dim_customer_Table = gold_Schema{[Name="dim_customer",Kind="Table"]}[Data]
+				in
+				    dim_customer_Table
+

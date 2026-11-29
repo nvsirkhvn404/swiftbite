@@ -1,0 +1,524 @@
+table _Measures
+	lineageTag: a0bfcc6e-816f-440b-8e09-2f356a3837af
+
+	measure 'Total Customers' = DISTINCTCOUNT(dim_customer[customer_id])
+		formatString: #,##0
+		displayFolder: 05 Customers & Retention
+		lineageTag: eb0206b3-4f3b-4254-8526-f488b44144a9
+
+	measure 'Total Orders' = COUNTROWS(fact_orders)
+		formatString: #,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 1aac60f4-1fe4-4b14-b83b-fcf5d9f78eac
+
+	measure 'Delivered Orders' = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "DELIVERED")
+		formatString: #,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: cfc4a1fc-279f-415d-8a60-fa09757f2079
+
+	measure 'Order Success Rate %' = DIVIDE([Delivered Orders], [Total Orders])
+		formatString: 0.0%
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 41b8fd30-04b7-4005-b019-38ef815b98b8
+
+	measure 'Gross Bookings' = SUM(fact_orders[total_amount])
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: cf936021-9f58-43b7-bf2e-c3be367f0e3e
+
+	measure 'Net Revenue' = CALCULATE(SUM(fact_orders[total_amount]), fact_orders[order_status] = "DELIVERED")
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 0aa3e7d7-a8b4-4f5c-97c9-d4996dc6aea4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Average Order Value' = DIVIDE([Net Revenue], [Delivered Orders])
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 248dce7c-3fbc-44a4-b974-4333ea10b869
+
+	measure 'Total Discount Given' = CALCULATE(SUM(fact_orders[discount_amount]), fact_orders[order_status] = "DELIVERED")
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 98291566-9d6b-40ce-ab10-34a4df718b1e
+
+	measure 'Discount Rate %' = DIVIDE([Total Discount Given], [Net Revenue])
+		formatString: 0.0%
+		displayFolder: 01 Revenue & Orders
+		lineageTag: a5ce77bf-16d1-4c83-ae0a-fa34a1325c5d
+
+	measure 'Total Tips' = CALCULATE(SUM(fact_orders[tip_amount]), fact_orders[order_status] = "DELIVERED")
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 8465cc29-00b6-40e6-beb0-044d6450ab95
+
+	measure 'On-Time Deliveries' = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "DELIVERED", fact_orders[actual_delivery_minutes] <= fact_orders[estimated_delivery_minutes])
+		formatString: #,##0
+		displayFolder: 03 Delivery & Operations
+		lineageTag: 779d5225-6b76-4c88-8f99-c631f07d1b74
+
+	measure 'On-Time Rate %' = DIVIDE([On-Time Deliveries], [Delivered Orders])
+		formatString: 0.0%
+		displayFolder: 03 Delivery & Operations
+		lineageTag: 7d24fe85-4769-48c5-bc88-2324662de5ba
+
+	measure 'Avg Delivery Time (min)' = CALCULATE(AVERAGE(fact_orders[actual_delivery_minutes]), fact_orders[order_status] = "DELIVERED")
+		formatString: 0.0
+		displayFolder: 03 Delivery & Operations
+		lineageTag: f0318b67-d169-4600-b0a4-74435b708ed2
+
+	measure 'Avg ETA Accuracy (min)' = CALCULATE(AVERAGEX(fact_orders, fact_orders[actual_delivery_minutes] - fact_orders[estimated_delivery_minutes]), fact_orders[order_status] = "DELIVERED")
+		formatString: 0.0;-0.0
+		displayFolder: 03 Delivery & Operations
+		lineageTag: 8afd502b-4f38-43e7-8df7-1a238fb363f2
+
+	measure 'Cancellation Rate %' = DIVIDE([Cancelled Orders], [Total Orders])
+		formatString: 0.0%
+		displayFolder: 03 Delivery & Operations
+		lineageTag: dd66f437-42f8-4596-be70-552fdd98825c
+
+	measure 'Avg Distance (km)' = CALCULATE(AVERAGE(fact_orders[distance_km]), fact_orders[order_status] = "DELIVERED")
+		formatString: 0.0
+		displayFolder: 03 Delivery & Operations
+		lineageTag: 224e5971-89cf-4842-aecf-184fde4cfa4a
+
+	measure 'Active Restaurants' = CALCULATE(DISTINCTCOUNT(fact_orders[restaurant_sk]), fact_orders[restaurant_sk] <> -1)
+		formatString: #,##0
+		displayFolder: 04 Restaurants & Drivers
+		lineageTag: 5a4dbd53-29a4-4308-a405-d2336d10cdff
+
+	measure 'Restaurant Revenue Rank' = RANKX(ALL(dim_restaurant[restaurant_name]), [Net Revenue])
+		formatString: #,##0
+		displayFolder: 04 Restaurants & Drivers
+		lineageTag: c6a4fdb7-c4bd-4040-af0f-297310d369dd
+
+	measure 'Active Drivers' = CALCULATE(DISTINCTCOUNT(fact_orders[driver_sk]), fact_orders[driver_sk] <> -1)
+		formatString: #,##0
+		displayFolder: 04 Restaurants & Drivers
+		lineageTag: 3b5c827a-e724-4d9a-b4cf-0eeecfcb9f38
+
+	measure 'Orders per Driver' = DIVIDE([Delivered Orders], [Active Drivers])
+		formatString: 0.0
+		displayFolder: 04 Restaurants & Drivers
+		lineageTag: f31ed727-1c19-49d4-afe6-5d8b0e4c1fca
+
+	measure 'Repeat Customer Rate %' = VAR OrdersPerCustomer = SUMMARIZE(fact_orders, dim_customer[customer_id], "OrderCount", COUNTROWS(fact_orders)) VAR RepeatCustomers = COUNTROWS(FILTER(OrdersPerCustomer, [OrderCount] > 1)) RETURN DIVIDE(RepeatCustomers, COUNTROWS(OrdersPerCustomer))
+		formatString: 0.0%
+		displayFolder: 05 Customers & Retention
+		lineageTag: e7a1b3a1-43b1-4a9c-94df-4ce5b6e62469
+
+	measure 'Orders with Promo' = CALCULATE(COUNTROWS(fact_orders), fact_orders[promo_code] <> BLANK())
+		formatString: #,##0
+		displayFolder: 06 Promotions
+		lineageTag: 536265be-5017-4df5-bd92-0e30e3db4942
+
+	measure 'Promo Usage Rate %' = DIVIDE([Orders with Promo], [Total Orders])
+		formatString: 0.0%
+		displayFolder: 06 Promotions
+		lineageTag: 331715a6-0845-414a-ac4a-3ce5b4063566
+
+	measure 'AOV with Promo' = CALCULATE([Average Order Value], fact_orders[promo_code] <> BLANK())
+		formatString: ₹#,##0
+		displayFolder: 06 Promotions
+		lineageTag: 0fe0d0cc-05eb-4666-86fb-85bebb9f83da
+
+	measure 'AOV without Promo' = CALCULATE([Average Order Value], ISBLANK(fact_orders[promo_code]))
+		formatString: ₹#,##0
+		displayFolder: 06 Promotions
+		lineageTag: 02aa2628-f348-48b4-a99b-8e8dd28acdbc
+
+	measure 'Total Tickets' = COUNTROWS(fact_support_tickets)
+		formatString: #,##0
+		displayFolder: 07 Support
+		lineageTag: 1eb4f9e1-a4c3-4b11-acb7-e5285dba9062
+
+	measure 'Ticket Rate (per 100 orders)' =
+			DIVIDE(
+			        [Total Tickets],
+			        [Total Orders]
+			    ) * 100
+		formatString: 0.0
+		displayFolder: Support
+		lineageTag: b6443c44-f2f7-4e64-92cd-1140fcbce38f
+
+	measure 'Resolution Rate %' = DIVIDE(CALCULATE(COUNTROWS(fact_support_tickets), fact_support_tickets[resolution_status] = "RESOLVED"), [Total Tickets])
+		formatString: 0.0%
+		displayFolder: 07 Support
+		lineageTag: a1a7d8bc-283b-4dc5-b868-e234e7069faf
+
+	measure 'Average CSAT' = AVERAGE(fact_support_tickets[customer_satisfaction])
+		formatString: 0.00
+		displayFolder: 07 Support
+		lineageTag: 9c3b9063-795f-44b1-bf0c-c1cd87da7565
+
+	measure 'Cancelled Orders' = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "CANCELLED")
+		formatString: #,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: b576bec6-9121-4ead-96d9-2fba5ba234ee
+
+	measure 'Total Delivery Fee Revenue' = CALCULATE(SUM(fact_orders[delivery_fee]), fact_orders[order_status] = "DELIVERED")
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 1b311a38-3f90-43a5-9a4a-0f3998ee4230
+
+	measure 'Total Surge Revenue' = CALCULATE(SUM(fact_orders[surge_fee]), fact_orders[order_status] = "DELIVERED")
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: bc4b8407-426a-47d2-8db5-c37276b6b256
+
+	measure 'Total Tax Collected' = CALCULATE(SUM(fact_orders[tax_amount]), fact_orders[order_status] = "DELIVERED")
+		formatString: ₹#,##0
+		displayFolder: 01 Revenue & Orders
+		lineageTag: 4bb78297-b43d-48ad-adf2-09b82e1b519e
+
+	measure 'Net Revenue PM' = CALCULATE([Net Revenue], DATEADD(DateTable[Date], -1, MONTH))
+		formatString: ₹#,##0
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: 563aaecc-a031-4e08-8db0-be70adb8470a
+
+	measure 'Net Revenue MoM Var' = [Net Revenue] - [Net Revenue PM]
+		formatString: ₹#,##0;-₹#,##0
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: b57a91f4-de54-4195-8512-3b30bb4299fe
+
+	measure 'Net Revenue MoM Var %' = DIVIDE([Net Revenue MoM Var], [Net Revenue PM])
+		formatString: 0.0%;-0.0%
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: ff60497b-0f1a-45b5-b8b7-15c242058be7
+
+	measure 'Net Revenue Trend Arrow' =
+			
+			VAR MoM = [Net Revenue MoM Var %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(MoM), "→",
+			        MoM > 0.001, "▲ " & FORMAT(MoM, "0.0%"),
+			        MoM < -0.001, "▼ " & FORMAT(MoM, "0.0%"),
+			        "→ " & FORMAT(MoM, "0.0%")
+			    )
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: 0a6472c1-798c-4666-a565-425fc5bac065
+
+	measure 'Net Revenue Status Color' = SWITCH(TRUE(), ISBLANK([Net Revenue MoM Var %]), "#9CA3AF", [Net Revenue MoM Var %] >= 0, "#22C55E", [Net Revenue MoM Var %] < -0.05, "#EF4444", "#F59E0B")
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: accba9ae-0447-4456-84d8-42ba05014717
+
+	measure 'Net Revenue Target' = 20000000
+		formatString: ₹#,##0
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: 0b77e42f-9366-494e-b528-271fc263e799
+
+	measure 'Net Revenue Target Achievement %' = DIVIDE([Net Revenue], [Net Revenue Target])
+		formatString: 0.0%
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: 8f86a1a1-09ef-499e-b911-f814b9f3980f
+
+	measure 'Net Revenue Target Status Color' = SWITCH(TRUE(), [Net Revenue Target Achievement %] >= 1, "#22C55E", [Net Revenue Target Achievement %] >= 0.85, "#F59E0B", "#EF4444")
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: 5026e7c1-9d83-4ddf-a2a4-b815fb4efda0
+
+	measure 'Total Orders PM' = CALCULATE([Total Orders], DATEADD(DateTable[Date], -1, MONTH))
+		formatString: #,##0
+		displayFolder: 02 KPIs\Total Orders
+		lineageTag: a24288f2-5a54-40e4-8a13-98545e9c1b1c
+
+	measure 'Total Orders MoM Var %' = DIVIDE([Total Orders] - [Total Orders PM], [Total Orders PM])
+		displayFolder: 02 KPIs\Total Orders
+		lineageTag: e45dd6df-8328-483d-9e56-2d6f2d6b72a0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Orders Trend Arrow' =
+			
+			VAR MoM = [Total Orders MoM Var %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(MoM), "→",
+			        MoM > 0.001, "▲ " & FORMAT(MoM, "0.0%"),
+			        MoM < -0.001, "▼ " & FORMAT(MoM, "0.0%"),
+			        "→ " & FORMAT(MoM, "0.0%")
+			    )
+		displayFolder: 02 KPIs\Total Orders
+		lineageTag: e3bb8292-eea0-46f2-9fdd-466f4c9c380e
+
+	measure 'Total Orders Status Color' = SWITCH(TRUE(), ISBLANK([Total Orders MoM Var %]), "#9CA3AF", [Total Orders MoM Var %] >= 0, "#22C55E", "#EF4444")
+		displayFolder: 02 KPIs\Total Orders
+		lineageTag: 53ffbefc-100c-4d80-82c8-cf04c590a217
+
+	measure 'AOV PM' = CALCULATE([Average Order Value], DATEADD(DateTable[Date], -1, MONTH))
+		formatString: ₹#,##0
+		displayFolder: 02 KPIs\Average Order Value
+		lineageTag: 13196b94-6277-45bb-9a04-78853b3c6eb6
+
+	measure 'AOV MoM Var %' = DIVIDE([Average Order Value] - [AOV PM], [AOV PM])
+		formatString: 0.0%;-0.0%
+		displayFolder: 02 KPIs\Average Order Value
+		lineageTag: 8276f6c2-1956-4c4b-96fc-dc70306d3daa
+
+	measure 'AOV Trend Arrow' =
+			
+			VAR MoM = [AOV MoM Var %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(MoM), "→",
+			        MoM > 0.001, "▲ " & FORMAT(MoM, "0.0%"),
+			        MoM < -0.001, "▼ " & FORMAT(MoM, "0.0%"),
+			        "→ " & FORMAT(MoM, "0.0%")
+			    )
+		displayFolder: 02 KPIs\Average Order Value
+		lineageTag: 1ec72fbf-3b69-4cd1-ae81-2b94e3309f64
+
+	measure 'AOV Status Color' = SWITCH(TRUE(), ISBLANK([AOV MoM Var %]), "#9CA3AF", [AOV MoM Var %] >= 0, "#22C55E", "#EF4444")
+		displayFolder: 02 KPIs\Average Order Value
+		lineageTag: 6a8bae14-ab95-4efc-8827-f8b1ab207933
+
+	measure 'On-Time Rate PM' = CALCULATE([On-Time Rate %], DATEADD(DateTable[Date], -1, MONTH))
+		formatString: 0.0%
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: ffe6edd3-299e-42b5-bc53-06652d5266f3
+
+	measure 'On-Time Rate MoM Var (pt)' = [On-Time Rate %] - [On-Time Rate PM]
+		formatString: 0.0%;-0.0%
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: 4ba73379-b712-4533-a4bb-bb537f4dc00c
+
+	measure 'On-Time Rate Trend Arrow' =
+			
+			VAR MoM = [On-Time Rate MoM Var (pt)]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(MoM), "→",
+			        MoM > 0.001, "▲ " & FORMAT(MoM, "0.0%"),
+			        MoM < -0.001, "▼ " & FORMAT(MoM, "0.0%"),
+			        "→ " & FORMAT(MoM, "0.0%")
+			    )
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: c2c5ece4-5248-404f-859e-cec2cf272fa9
+
+	measure 'On-Time Rate Target' = 0.85
+		formatString: 0%
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: fbf661a1-0ecc-4b63-8f65-90de117983ba
+
+	measure 'On-Time Rate Target Achievement %' = DIVIDE([On-Time Rate %], [On-Time Rate Target])
+		formatString: 0.0%
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: 1e909712-59c6-4747-b75b-7ec508950f5b
+
+	measure 'On-Time Rate Status Color' = SWITCH(TRUE(), [On-Time Rate %] >= [On-Time Rate Target], "#22C55E", [On-Time Rate %] >= [On-Time Rate Target] * 0.9, "#F59E0B", "#EF4444")
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: 7cfe54f1-e07e-4eee-a5cc-82e24c50674d
+
+	measure 'Avg Restaurant Rating' = AVERAGE(dim_restaurant[rating])
+		formatString: 0.00
+		displayFolder: 04 Restaurants & Drivers
+		lineageTag: 2c6c4eca-cb87-4a5f-8cc9-ddc6f069d00d
+
+	measure 'Avg Driver Rating' = AVERAGE(dim_driver[rating])
+		formatString: 0.00
+		displayFolder: 04 Restaurants & Drivers
+		lineageTag: 4bcf24fd-d0d0-4670-8e62-bcb711859b42
+
+	measure 'Repeat Rate PM' = CALCULATE([Repeat Customer Rate %], DATEADD(DateTable[Date], -1, MONTH))
+		formatString: 0.0%
+		displayFolder: 02 KPIs\Repeat Rate
+		lineageTag: ccfe48b4-7495-48fd-bc73-05476364607e
+
+	measure 'Repeat Rate MoM Var (pt)' = [Repeat Customer Rate %] - [Repeat Rate PM]
+		formatString: 0.0%;-0.0%
+		displayFolder: 02 KPIs\Repeat Rate
+		lineageTag: 4cc37da6-8127-480f-b5f7-c95be6e4bc69
+
+	measure 'Repeat Rate Trend Arrow' = SWITCH(TRUE(), ISBLANK([Repeat Rate MoM Var (pt)]), "→", [Repeat Rate MoM Var (pt)] > 0.001, "▲", [Repeat Rate MoM Var (pt)] < -0.001, "▼", "→")
+		displayFolder: 02 KPIs\Repeat Rate
+		lineageTag: 3a32fec7-1dd1-4dd4-93a0-61844822424c
+
+	measure 'Repeat Rate Status Color' = SWITCH(TRUE(), ISBLANK([Repeat Rate MoM Var (pt)]), "#9CA3AF", [Repeat Rate MoM Var (pt)] >= 0, "#22C55E", "#EF4444")
+		displayFolder: 02 KPIs\Repeat Rate
+		lineageTag: a6fa6377-a03e-4de6-9122-0694ee1af1a0
+
+	measure 'Promo AOV Lift %' = DIVIDE([AOV with Promo] - [AOV without Promo], [AOV without Promo])
+		formatString: 0.0%
+		displayFolder: 06 Promotions
+		lineageTag: 9d0cce80-d921-4166-a776-2d95d302658e
+
+	measure 'Ticket Rate per 100 Orders' = DIVIDE([Total Tickets], [Total Orders]) * 100
+		formatString: 0.0
+		displayFolder: 07 Support
+		lineageTag: 19649f45-dc92-4555-8d21-8593ac17be48
+
+	measure 'Insight Executive Headline' = IF([Net Revenue MoM Var %] >= 0, "Revenue is up ", "Revenue is down ") & FORMAT(ABS([Net Revenue MoM Var %]), "0.0%") & " month over month"
+		displayFolder: 08 Dynamic Insights
+		lineageTag: 462fe755-42da-4c89-894f-4763b052ceef
+
+	measure 'Total Orders BG Color' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Total Orders MoM Var %]), "#F3F4F6",
+			    [Total Orders MoM Var %] >= 0, "#DCFCE7",
+			    "#FEE2E2"
+			)
+		displayFolder: 02 KPIs\Total Orders
+		lineageTag: 1df89ce5-cb3d-4268-8310-8682196971bf
+
+	measure 'Executive Insight' =
+			
+			VAR RevenueChange = [Net Revenue MoM Var %]
+			VAR OrdersChange = [Total Orders MoM Var %]
+			VAR AOVChange = [AOV MoM Var %]
+			
+			VAR RevenueText =
+			    FORMAT(ABS(RevenueChange), "0.0%")
+			
+			VAR OrdersText =
+			    FORMAT(ABS(OrdersChange), "0.0%")
+			
+			VAR AOVText =
+			    FORMAT(ABS(AOVChange), "0.0%")
+			
+			RETURN
+			IF(
+			    ISBLANK(RevenueChange),
+			    "Select a period with a previous month to see the business pulse.",
+			
+			    SWITCH(
+			        TRUE(),
+			
+			        RevenueChange > 0 &&
+			        OrdersChange > 0 &&
+			        AOVChange > 0,
+			
+			        "Revenue grew " & RevenueText &
+			        " month over month. Orders rose " &
+			        OrdersText &
+			        " and average order value rose " &
+			        AOVText & ".",
+			
+			        RevenueChange > 0 &&
+			        OrdersChange > 0,
+			
+			        "Revenue grew " & RevenueText &
+			        " month over month, supported by higher order volume. " &
+			        "AOV was flat or lower.",
+			
+			        RevenueChange > 0 &&
+			        AOVChange > 0,
+			
+			        "Revenue grew " & RevenueText &
+			        " month over month despite softer order volume. " &
+			        "Higher AOV helped offset the decline.",
+			
+			        RevenueChange < 0 &&
+			        OrdersChange < 0 &&
+			        AOVChange < 0,
+			
+			        "Revenue fell " & RevenueText &
+			        " month over month as both order volume and AOV declined.",
+			
+			        RevenueChange < 0 &&
+			        OrdersChange < 0,
+			
+			        "Revenue fell " & RevenueText &
+			        " month over month, with lower order volume the main pressure point.",
+			
+			        RevenueChange < 0 &&
+			        AOVChange < 0,
+			
+			        "Revenue fell " & RevenueText &
+			        " month over month, with lower AOV adding pressure.",
+			
+			        "Revenue changed " &
+			        FORMAT(RevenueChange, "0.0%") &
+			        " month over month, with mixed movement in volume and AOV."
+			    )
+			)
+		displayFolder: 08 Dynamic Insights
+		lineageTag: 0144185c-5796-41e5-89dc-594c743ab865
+
+	measure 'Net Revenue BG Color' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([Net Revenue MoM Var %]), "#F3F4F6",
+			    [Net Revenue MoM Var %] >= 0, "#DCFCE7",
+			    "#FEE2E2"
+			)
+		displayFolder: 02 KPIs\Net Revenue
+		lineageTag: 58319db2-9ec9-4136-b9ed-47981e693286
+
+	measure 'AOV BG Color' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([AOV MoM Var %]), "#F3F4F6",
+			    [AOV MoM Var %] >= 0, "#DCFCE7",
+			    "#FEE2E2"
+			)
+		displayFolder: 02 KPIs\Average Order Value
+		lineageTag: fd85de87-7193-4abc-81d0-69f904247db3
+
+	measure 'On-Time Rate BG Color' =
+			SWITCH(
+			    TRUE(),
+			    ISBLANK([On-Time Rate MoM Var (pt)]), "#F3F4F6",
+			    [On-Time Rate MoM Var (pt)] >= 0, "#DCFCE7",
+			    "#FEE2E2"
+			)
+		displayFolder: 02 KPIs\On-Time Rate
+		lineageTag: 8c0f841f-2b4d-4815-bb93-af3d8d4c58bb
+
+	measure 'Count Active Filters' =
+			
+			VAR customer_segment = IF(ISFILTERED(dim_customer[customer_segment]), 1, 0)
+			VAR city_name = IF(ISFILTERED(dim_city[city_name]), 1, 0)
+			VAR cuisine_primary = IF(ISFILTERED(dim_restaurant[cuisine_primary]), 1, 0)
+			VAR payment_method = IF(ISFILTERED(fact_payments[payment_method]), 1, 0)
+			VAR date_filter = IF(ISFILTERED(DateTable[Date]), 1, 0)
+			VAR filter_count = customer_segment + city_name + cuisine_primary + payment_method + date_filter
+			RETURN filter_count&""
+		displayFolder: Support
+		lineageTag: f820a18a-9344-44fc-8d4d-eab47e1febbb
+
+	measure 'Count Active Filters Tooltip' =
+			
+			VAR customer_segment = IF(ISFILTERED(dim_customer[customer_segment]), "Customer Segment", BLANK())
+			VAR city = IF(ISFILTERED(dim_city[city_name]), "city", BLANK())
+			VAR cuisine = IF(ISFILTERED(dim_restaurant[cuisine_primary]), "Cuisine", BLANK())
+			VAR payment_method = IF(ISFILTERED(fact_payments[payment_method]), "Customer Segment", BLANK())
+			VAR date_filter = IF(ISFILTERED(DateTable[Date]), "Date", BLANK())
+			
+			VAR filter_list = {customer_segment, city, cuisine, payment_method, date_filter}
+			VAR filter_table = FILTER(filter_list, [Value]<>BLANK())
+			VAR filter_label_show = CONCATENATEX(filter_table, [Value], ", ")
+			
+			RETURN "Active Filter(s): " & IF(filter_label_show<>BLANK(), filter_label_show, "None")
+		displayFolder: Support
+		lineageTag: 43194fbe-84e8-4494-aeac-eb8776aff1b2
+
+	measure 'City Chart' = IF(ISINSCOPE(dim_city[city_name]), [Net Revenue])
+		displayFolder: Support
+		lineageTag: 269b8c19-0947-4666-802b-33a54897308d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 856a448f-9053-4bfb-86ad-e46869f9ecf1
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = a2830ce9e2c84c47bad95fc3a1448a64
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

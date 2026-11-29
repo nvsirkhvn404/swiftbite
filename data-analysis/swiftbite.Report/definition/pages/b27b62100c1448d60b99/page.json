@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b27b62100c1448d60b99",
+  "displayName": "Restaurant & Driver",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}
