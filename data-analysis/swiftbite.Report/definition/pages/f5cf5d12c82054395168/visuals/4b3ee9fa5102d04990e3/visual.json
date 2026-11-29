@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "4b3ee9fa5102d04990e3",
   "position": {
-    "x": 480.00000000000006,
+    "x": 480,
     "y": 512,
-    "z": 5000,
+    "z": 9000,
     "height": 200,
-    "width": 463.99999999999994,
-    "tabOrder": 5000
+    "width": 464,
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "dim_restaurant.restaurant_name",
-              "nativeQueryRef": "restaurant_name"
+              "nativeQueryRef": "Restaurant"
             },
             {
               "field": {
@@ -37,11 +37,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Net Revenue"
+                  "Property": "Delivered GMV"
                 }
               },
-              "queryRef": "_Measures.Net Revenue",
-              "nativeQueryRef": "Net Revenue"
+              "queryRef": "_Measures.Delivered GMV",
+              "nativeQueryRef": "Delivered GMV"
             },
             {
               "field": {
@@ -64,18 +64,19 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "dim_restaurant"
+                    "Entity": "_Measures"
                   }
                 },
-                "Property": "restaurant_name"
+                "Property": "Delivered GMV"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
-        ]
+        ],
+        "isDefaultSort": true
       }
     },
     "objects": {
@@ -119,6 +120,19 @@
             }
           }
         }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top restaurants by Delivered GMV'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true
@@ -126,7 +140,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "4917c79f0344c6513a0b",
+        "name": "a11c0f9e7b2d4e6a8c10",
         "field": {
           "Column": {
             "Expression": {
@@ -182,12 +196,12 @@
                                 "Source": "_"
                               }
                             },
-                            "Property": "Net Revenue"
+                            "Property": "Delivered GMV"
                           }
                         }
                       }
                     ],
-                    "Top": 5
+                    "Top": 10
                   }
                 }
               },

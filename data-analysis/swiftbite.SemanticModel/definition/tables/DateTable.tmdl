@@ -46,6 +46,7 @@ table DateTable
 	column 'Day Name' = FORMAT(DateTable[Date], "dddd")
 		lineageTag: b04fd803-87c7-4c62-9113-c9472e04873e
 		summarizeBy: none
+		sortByColumn: 'Day of Week'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -63,13 +64,51 @@ table DateTable
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Day of Week' = WEEKDAY(DateTable[Date], 2)
+		formatString: 0
+		lineageTag: d0000000-0000-4000-8000-000000000005
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter = "Q" & QUARTER(DateTable[Date])
+		lineageTag: d0000000-0000-4000-8000-000000000001
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start' = DATE(YEAR(DateTable[Date]), MONTH(DateTable[Date]), 1)
+		formatString: Short Date
+		lineageTag: d0000000-0000-4000-8000-000000000002
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month-Year = FORMAT(DateTable[Date], "MMM yyyy")
+		lineageTag: d0000000-0000-4000-8000-000000000003
+		summarizeBy: none
+		sortByColumn: 'Month-Year Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month-Year Sort' = YEAR(DateTable[Date]) * 100 + MONTH(DateTable[Date])
+		formatString: 0
+		lineageTag: d0000000-0000-4000-8000-000000000004
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition DateTable = calculated
 		mode: import
 		source =
-				CALENDAR(
-				    MIN(dim_date[full_date]),
-				    MAX(dim_date[full_date])
-				)
+				VAR MinDate =
+				    CALCULATE ( MIN ( dim_date[full_date] ), dim_date[date_sk] <> -1 )
+				VAR MaxDate =
+				    CALCULATE ( MAX ( dim_date[full_date] ), dim_date[date_sk] <> -1 )
+				RETURN
+				    CALENDAR ( MinDate, MaxDate )
 
 	annotation PBI_Id = 44344c0ab6664a9baaad9b67c66e486e
 

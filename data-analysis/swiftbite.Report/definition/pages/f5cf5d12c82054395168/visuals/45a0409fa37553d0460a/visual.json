@@ -4,10 +4,10 @@
   "position": {
     "x": 880,
     "y": 128,
-    "z": 3000,
+    "z": 7000,
     "height": 368,
     "width": 384,
-    "tabOrder": 2000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "donutChart",
@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "fact_orders.order_status",
-              "nativeQueryRef": "order_status",
+              "nativeQueryRef": "Order Status",
               "active": true
             }
           ]
@@ -36,22 +36,17 @@
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Measure": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fact_orders"
-                        }
-                      },
-                      "Property": "order_id"
+                    "SourceRef": {
+                      "Entity": "_Measures"
                     }
                   },
-                  "Function": 5
+                  "Property": "Total Orders"
                 }
               },
-              "queryRef": "CountNonNull(fact_orders.order_id)",
-              "nativeQueryRef": "Count of order_id"
+              "queryRef": "_Measures.Total Orders",
+              "nativeQueryRef": "Total Orders"
             }
           ]
         }
@@ -60,18 +55,13 @@
         "sort": [
           {
             "field": {
-              "Aggregation": {
+              "Measure": {
                 "Expression": {
-                  "Column": {
-                    "Expression": {
-                      "SourceRef": {
-                        "Entity": "fact_orders"
-                      }
-                    },
-                    "Property": "order_id"
+                  "SourceRef": {
+                    "Entity": "_Measures"
                   }
                 },
-                "Function": 5
+                "Property": "Total Orders"
               }
             },
             "direction": "Descending"
@@ -115,6 +105,21 @@
               "expr": {
                 "Literal": {
                   "Value": "'Data value, percent of total'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Orders by status'"
                 }
               }
             }

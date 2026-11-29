@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_payments"
+                      "Entity": "fact_orders"
                     }
                   },
                   "Property": "payment_method"
                 }
               },
-              "queryRef": "fact_payments.payment_method",
+              "queryRef": "fact_orders.payment_method",
               "nativeQueryRef": "Payment Method",
               "active": true,
               "displayName": "Payment Method"
@@ -53,6 +53,19 @@
         {
           "properties": {}
         }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -62,7 +75,39 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cuisine Slicer'"
+                  "Value": "'Payment Slicer'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#6B7280'"
+                    }
+                  }
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
                 }
               }
             }

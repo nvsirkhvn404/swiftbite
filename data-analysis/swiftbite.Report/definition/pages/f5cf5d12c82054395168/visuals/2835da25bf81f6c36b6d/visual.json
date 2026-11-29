@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 144,
-    "z": 2000,
+    "z": 6000,
     "height": 352,
     "width": 848,
-    "tabOrder": 1000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
@@ -23,11 +23,11 @@
                       "Entity": "DateTable"
                     }
                   },
-                  "Property": "Month Name"
+                  "Property": "Month-Year"
                 }
               },
-              "queryRef": "DateTable.Month Name",
-              "nativeQueryRef": "Month Name",
+              "queryRef": "DateTable.Month-Year",
+              "nativeQueryRef": "Month-Year",
               "active": true
             }
           ]
@@ -42,11 +42,29 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Net Revenue"
+                  "Property": "Delivered GMV"
                 }
               },
-              "queryRef": "_Measures.Net Revenue",
-              "nativeQueryRef": "Net Revenue"
+              "queryRef": "_Measures.Delivered GMV",
+              "nativeQueryRef": "Delivered GMV"
+            }
+          ]
+        },
+        "Y2": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "GMV 3M Avg"
+                }
+              },
+              "queryRef": "_Measures.GMV 3M Avg",
+              "nativeQueryRef": "GMV 3M Avg"
             }
           ]
         }
@@ -56,24 +74,10 @@
       "valueAxis": [
         {
           "properties": {
-            "invertAxis": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "logAxisScale": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "roundRange": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -81,13 +85,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
                 }
               }
             }
@@ -108,6 +105,55 @@
               "expr": {
                 "Literal": {
                   "Value": "25L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Delivered GMV by month'"
                 }
               }
             }

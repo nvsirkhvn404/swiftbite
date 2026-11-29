@@ -84,6 +84,24 @@ cultureInfo en-US
 			          "ConceptualProperty": "payment_method"
 			        }
 			      },
+			      "State": "Generated"
+			    },
+			    "table_measures.avg_delivery_time_min": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Avg Delivery Time (min)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "fact_orders.payment_method": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_orders",
+			          "ConceptualProperty": "payment_method"
+			        }
+			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
@@ -97,36 +115,6 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
-			    },
-			    "table_measures.avg_delivery_time_min": {
-			      "Definition": {
-			        "Binding": {
-			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "Avg Delivery Time (min)"
-			        }
-			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Average Delivery": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
-			    },
-			    "table_measures.city_chart": {
-			      "Definition": {
-			        "Binding": {
-			          "ConceptualEntity": "_Measures",
-			          "ConceptualProperty": "City Chart"
-			        }
-			      },
-			      "State": "Generated"
 			    }
 			  }
 			}
