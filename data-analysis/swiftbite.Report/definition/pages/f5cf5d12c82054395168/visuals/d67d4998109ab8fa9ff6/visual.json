@@ -61,6 +61,11 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {}
+        }
       ]
     },
     "visualContainerObjects": {
@@ -150,6 +155,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "city_name",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

@@ -3,11 +3,10 @@
   "name": "d0ed3fae482f6a07357e",
   "position": {
     "x": 16,
-    "y": 75.294117647058826,
+    "y": 77.64705882352942,
     "z": 4000,
-    "height": 331.29411764705884,
-    "width": 480,
-    "tabOrder": 3000
+    "height": 341.64705882352945,
+    "width": 480
   },
   "visualGroup": {
     "displayName": "Slicers",

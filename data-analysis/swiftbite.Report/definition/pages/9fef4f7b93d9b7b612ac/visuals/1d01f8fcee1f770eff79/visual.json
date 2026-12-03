@@ -7,7 +7,7 @@
     "z": 11000,
     "height": 160,
     "width": 672,
-    "tabOrder": 11000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -102,6 +102,13 @@
         {
           "properties": {
             "roundRange": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridlineShow": {
               "expr": {
                 "Literal": {
                   "Value": "false"

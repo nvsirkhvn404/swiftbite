@@ -3,11 +3,10 @@
   "name": "a80e270448026fe5df1b",
   "position": {
     "x": 0,
-    "y": 210.8235294117647,
+    "y": 217.41176470588235,
     "z": 0,
-    "height": 120.47058823529412,
-    "width": 480,
-    "tabOrder": 2000
+    "height": 124.23529411764706,
+    "width": 480
   },
   "visual": {
     "visualType": "slicer",
@@ -77,6 +76,11 @@
               }
             }
           }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
         }
       ]
     },
@@ -167,6 +171,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "Date",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

@@ -3,11 +3,10 @@
   "name": "fb6098b080022f10237f",
   "position": {
     "x": 456,
-    "y": 15.058823529411764,
+    "y": 15.529411764705882,
     "z": 1000,
-    "height": 37.647058823529413,
-    "width": 40,
-    "tabOrder": 4000
+    "height": 38.82352941176471,
+    "width": 40
   },
   "visual": {
     "visualType": "actionButton",

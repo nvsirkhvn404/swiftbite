@@ -3,11 +3,10 @@
   "name": "55e6c52ffbd6ba4aa6be",
   "position": {
     "x": 256,
-    "y": 105.41176470588235,
+    "y": 108.70588235294117,
     "z": 1000,
-    "height": 90.35294117647058,
-    "width": 224,
-    "tabOrder": 1000
+    "height": 93.17647058823529,
+    "width": 224
   },
   "visual": {
     "visualType": "slicer",
@@ -23,13 +22,13 @@
                       "Entity": "fact_payments"
                     }
                   },
-                  "Property": "payment_status"
+                  "Property": "payment_method"
                 }
               },
-              "queryRef": "fact_payments.payment_status",
-              "nativeQueryRef": "Payment Status",
+              "queryRef": "fact_payments.payment_method",
+              "nativeQueryRef": "Payment Method",
               "active": true,
-              "displayName": "Payment Status"
+              "displayName": "Payment Method"
             }
           ]
         }
@@ -61,6 +60,11 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {}
+        }
       ]
     },
     "visualContainerObjects": {
@@ -77,7 +81,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Payment Status'"
+                  "Value": "'Payment Method'"
                 }
               }
             }
@@ -150,6 +154,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "payment_status",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

@@ -5,9 +5,8 @@
     "x": 256,
     "y": 0,
     "z": 3000,
-    "height": 90.35294117647058,
-    "width": 224,
-    "tabOrder": 3000
+    "height": 93.17647058823529,
+    "width": 224
   },
   "visual": {
     "visualType": "slicer",
@@ -155,6 +154,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "city_name",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

@@ -73,7 +73,7 @@
                 "Property": "Delivered Orders"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ]
       }

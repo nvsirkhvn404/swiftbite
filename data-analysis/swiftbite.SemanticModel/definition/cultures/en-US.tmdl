@@ -84,7 +84,19 @@ cultureInfo en-US
 			          "ConceptualProperty": "payment_method"
 			        }
 			      },
-			      "State": "Generated"
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Payment Method": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    },
 			    "table_measures.avg_delivery_time_min": {
 			      "Definition": {
@@ -102,19 +114,7 @@ cultureInfo en-US
 			          "ConceptualProperty": "payment_method"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Payment Method": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "table_measures.revenue__of_total": {
 			      "Definition": {
@@ -192,10 +192,19 @@ cultureInfo en-US
 			          "ConceptualProperty": "payment_status"
 			        }
 			      },
+			      "State": "Generated"
+			    },
+			    "fact_orders.cancellation_reason": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_orders",
+			          "ConceptualProperty": "cancellation_reason"
+			        }
+			      },
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Payment Status": {
+			          "Cancellation Reason": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

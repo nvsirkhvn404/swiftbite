@@ -437,7 +437,7 @@ table _Measures
 			VAR customer_segment = IF(ISFILTERED(dim_customer[customer_segment]), 1, 0)
 			VAR city_name = IF(ISFILTERED(dim_city[city_name]), 1, 0)
 			VAR cuisine_primary = IF(ISFILTERED(dim_restaurant[cuisine_primary]), 1, 0)
-			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method]), 1, 0)
+			VAR payment_method = IF(ISFILTERED(fact_payments[payment_method]), 1, 0)
 			VAR date_filter = IF(ISFILTERED(DateTable[Date]), 1, 0)
 			VAR filter_count = customer_segment + city_name + cuisine_primary + payment_method + date_filter
 			RETURN "Filters (" & filter_count & ")"

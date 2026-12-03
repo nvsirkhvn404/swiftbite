@@ -12,5 +12,6 @@
   "visualGroup": {
     "displayName": "Group 1",
     "groupMode": "ScaleMode"
-  }
+  },
+  "isHidden": true
 }

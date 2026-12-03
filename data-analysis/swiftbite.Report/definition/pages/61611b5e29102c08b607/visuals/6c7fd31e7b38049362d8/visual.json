@@ -3,11 +3,10 @@
   "name": "6c7fd31e7b38049362d8",
   "position": {
     "x": 408,
-    "y": 459.29411764705884,
+    "y": 473.64705882352945,
     "z": 2000,
-    "height": 37.647058823529413,
-    "width": 88,
-    "tabOrder": 1000
+    "height": 38.82352941176471,
+    "width": 88
   },
   "visual": {
     "visualType": "actionButton",

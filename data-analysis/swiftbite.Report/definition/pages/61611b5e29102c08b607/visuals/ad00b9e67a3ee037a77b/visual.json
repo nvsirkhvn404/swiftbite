@@ -5,9 +5,8 @@
     "x": 0,
     "y": 0,
     "z": 4000,
-    "height": 90.35294117647058,
-    "width": 224,
-    "tabOrder": 4000
+    "height": 93.17647058823529,
+    "width": 224
   },
   "visual": {
     "visualType": "slicer",
@@ -60,6 +59,11 @@
               }
             }
           }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
         }
       ]
     },
@@ -150,6 +154,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "customer_segment",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

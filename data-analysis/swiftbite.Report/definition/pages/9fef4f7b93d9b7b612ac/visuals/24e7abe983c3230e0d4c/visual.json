@@ -7,7 +7,7 @@
     "z": 0,
     "height": 124.23529411764707,
     "width": 480,
-    "tabOrder": 12006
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "slicer",
@@ -77,6 +77,11 @@
               }
             }
           }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
         }
       ]
     },
@@ -167,6 +172,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "Date",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

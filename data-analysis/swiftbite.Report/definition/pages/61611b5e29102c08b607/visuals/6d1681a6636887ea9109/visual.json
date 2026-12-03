@@ -27,8 +27,9 @@
                 }
               },
               "queryRef": "fact_orders.cancellation_reason",
-              "nativeQueryRef": "cancellation_reason",
-              "active": true
+              "nativeQueryRef": "Cancellation Reason",
+              "active": true,
+              "displayName": "Cancellation Reason"
             }
           ]
         },
@@ -109,7 +110,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cancelled Reasons'"
+                  "Value": "'Cancelled Orders'"
                 }
               }
             },

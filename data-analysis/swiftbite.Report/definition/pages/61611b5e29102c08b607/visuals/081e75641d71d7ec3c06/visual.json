@@ -3,11 +3,10 @@
   "name": "081e75641d71d7ec3c06",
   "position": {
     "x": 0,
-    "y": 105.41176470588235,
+    "y": 108.70588235294117,
     "z": 2000,
-    "height": 90.35294117647058,
-    "width": 224,
-    "tabOrder": 0
+    "height": 93.17647058823529,
+    "width": 224
   },
   "visual": {
     "visualType": "slicer",
@@ -60,6 +59,11 @@
               }
             }
           }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
         }
       ]
     },
@@ -150,6 +154,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "cuisine_primary",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   },

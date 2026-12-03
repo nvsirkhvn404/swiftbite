@@ -156,6 +156,11 @@
         }
       ]
     },
+    "syncGroup": {
+      "groupName": "city_name",
+      "fieldChanges": true,
+      "filterChanges": true
+    },
     "drillFilterOtherVisuals": true
   },
   "parentGroupName": "3afc86c3f91d1c2cab68"
