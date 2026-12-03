@@ -115,6 +115,75 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "table_measures.revenue__of_total": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Revenue % of Total"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "dim_restaurant.restaurant_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_restaurant",
+			          "ConceptualProperty": "restaurant_name"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "table_measures.total_orders": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Total Orders"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "dim_driver.vehicle_type": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_driver",
+			          "ConceptualProperty": "vehicle_type"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Vehicle type": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "fact_support_tickets.issue_type": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_support_tickets",
+			          "ConceptualProperty": "issue_type"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Issue Type": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  }
 			}

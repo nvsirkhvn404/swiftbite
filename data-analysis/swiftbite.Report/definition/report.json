@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "Custom6650510321545212.json",
+      "name": "Custom4835591026695998.json",
       "reportVersionAtImport": {
         "visual": "2.11.0",
         "report": "3.4.0",
@@ -48,9 +48,6 @@
       }
     ]
   },
-  "publicCustomVisuals": [
-    "htmlContent443BE3AD55E043BF878BED274D3A6865"
-  ],
   "resourcePackages": [
     {
       "name": "SharedResources",
@@ -68,9 +65,20 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "Custom6650510321545212.json",
-          "path": "Custom6650510321545212.json",
+          "name": "Custom4835591026695998.json",
+          "path": "Custom4835591026695998.json",
           "type": "CustomTheme"
+        }
+      ]
+    },
+    {
+      "name": "STANDALONEhtmlContent443BE3AD55E043BF878BED274D3A6855",
+      "type": "CustomVisual",
+      "items": [
+        {
+          "name": "STANDALONEhtmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+          "path": "STANDALONEhtmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+          "type": "CustomVisualMetadata"
         }
       ]
     }

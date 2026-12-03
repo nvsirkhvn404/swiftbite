@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "a4000000000000000007",
   "position": {
-    "x": 640,
+    "x": 896,
     "y": 128,
-    "z": 5000,
-    "height": 300,
-    "width": 624,
-    "tabOrder": 5000
+    "z": 1000,
+    "height": 224,
+    "width": 368,
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "donutChart",
@@ -158,7 +158,39 @@
             "alignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'left'"
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 3,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
                 }
               }
             }

@@ -440,7 +440,7 @@ table _Measures
 			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method]), 1, 0)
 			VAR date_filter = IF(ISFILTERED(DateTable[Date]), 1, 0)
 			VAR filter_count = customer_segment + city_name + cuisine_primary + payment_method + date_filter
-			RETURN filter_count&""
+			RETURN "Filters (" & filter_count & ")"
 		displayFolder: Support
 		lineageTag: f820a18a-9344-44fc-8d4d-eab47e1febbb
 
@@ -621,6 +621,740 @@ table _Measures
 		formatString: 0.00
 		displayFolder: 10 Menu & Items
 		lineageTag: b0000000-0000-4000-8000-000000000013
+
+	measure 'HTML Font' =
+			
+			"font-family:system-ui,-apple-system,Segoe UI,sans-serif;"
+		displayFolder: 99 HTML
+		lineageTag: 55c20a5a-b594-4b14-b593-3d82fc3fdcbc
+
+	measure 'HTML Label' =
+			
+			"font-size:12px;font-weight:600;color:#6E6E73;"
+		displayFolder: 99 HTML
+		lineageTag: 9c8b559c-795b-465e-99b1-7163101d7b58
+
+	measure 'HTML Big' =
+			
+			"font-size:28px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums;"
+		displayFolder: 99 HTML
+		lineageTag: b8f9533d-b3e8-4894-aabb-e19b469ddced
+
+	measure 'HTML Pill' =
+			
+			"display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;"
+		displayFolder: 99 HTML
+		lineageTag: d25e8a0f-9157-46c5-96ec-a9bcce0cb13f
+
+	measure 'HTML Track' =
+			
+			"height:8px;background:#E8E8ED;border-radius:4px;overflow:hidden;"
+		displayFolder: 99 HTML
+		lineageTag: b3a1aa2f-632e-492f-9b40-acca606b91e4
+
+	measure 'HTML Bar' =
+			
+			"height:100%;background:#0044FF;border-radius:4px;"
+		displayFolder: 99 HTML
+		lineageTag: 0ef14af7-6b8d-40ff-8de0-afffca41f8dd
+
+	measure 'Take Rate %' =
+			
+			DIVIDE ( [Platform Revenue], [Delivered GMV] )
+		displayFolder: 99 HTML
+		lineageTag: 80eb4005-9943-49b3-8d3f-7268cedef885
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Top 10 Restaurant Share %' =
+			
+			VAR Top10 =
+			    TOPN (
+			        10,
+			        FILTER ( ALLSELECTED ( dim_restaurant[restaurant_sk] ), dim_restaurant[restaurant_sk] <> -1 ),
+			        [Delivered GMV]
+			    )
+			RETURN
+			    DIVIDE (
+			        SUMX ( Top10, [Delivered GMV] ),
+			        CALCULATE ( [Delivered GMV], ALLSELECTED ( dim_restaurant ) )
+			    )
+		displayFolder: 99 HTML
+		lineageTag: d60b5da9-0ed3-4113-9dab-b826caa2eec3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Delay Surge (min)' =
+			
+			CALCULATE ( [Avg Delivery Delay (min)], fact_orders[surge_fee] > 0 )
+		displayFolder: 99 HTML
+		lineageTag: 87123955-231e-4c3c-8a81-5af4ec5081ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Delay No Surge (min)' =
+			
+			CALCULATE ( [Avg Delivery Delay (min)], fact_orders[surge_fee] = 0 )
+		displayFolder: 99 HTML
+		lineageTag: e58a25b7-ea73-4f6a-b36f-432aa3570cfe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'HTML KPI Delivered GMV' =
+			
+			VAR Cur  = [Delivered GMV]
+			VAR Prev = CALCULATE ( [Delivered GMV], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Delivered GMV</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: c021a309-02a2-4f8e-8008-d1a8537d4859
+
+	measure 'HTML KPI Total Orders' =
+			
+			VAR Cur  = [Total Orders]
+			VAR Prev = CALCULATE ( [Total Orders], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Total orders</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 88a06d3b-87b6-46f3-a362-e198cdbb4400
+
+	measure 'HTML KPI Average Order Value' =
+			
+			VAR Cur  = [Average Order Value]
+			VAR Prev = CALCULATE ( [Average Order Value], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Average order value</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: ab0395cb-3ae0-473b-afe4-4cc3584ce4e6
+
+	measure 'HTML KPI Cancellation Rate' =
+			
+			VAR Cur  = [Cancellation Rate %]
+			VAR Prev = CALCULATE ( [Cancellation Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg <= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Cancellation rate</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: cf88375c-eb59-40b8-8b1b-4391c0572e6a
+
+	measure 'HTML KPI Platform Revenue' =
+			
+			VAR Cur  = [Platform Revenue]
+			VAR Prev = CALCULATE ( [Platform Revenue], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Platform revenue</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 25cb4221-adcf-46d7-b54d-13976e376ed9
+
+	measure 'HTML KPI Take Rate' =
+			
+			VAR Cur  = [Take Rate %]
+			VAR Prev = CALCULATE ( [Take Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Take rate</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 260f1afe-3fe1-4654-b005-0bada036aae6
+
+	measure 'HTML Top Restaurants' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T =
+			    TOPN (
+			        10,
+			        ADDCOLUMNS (
+			            FILTER (
+			                SUMMARIZE ( fact_orders, dim_restaurant[restaurant_sk], dim_restaurant[restaurant_name] ),
+			                dim_restaurant[restaurant_sk] <> -1
+			            ),
+			            "@v", [Delivered GMV]
+			        ),
+			        [@v], DESC
+			    )
+			VAR Mx = MAXX ( T, [@v] )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>Top 10 Restaurants</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px;'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_restaurant[restaurant_name] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:72px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
+			    "", [@v], DESC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: d8f6c90b-cf85-4434-bd61-97b7df7cbf63
+
+	measure 'HTML KPI Avg Delivery Time' =
+			
+			VAR Cur  = [Avg Delivery Time (min)]
+			VAR Prev = CALCULATE ( [Avg Delivery Time (min)], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg <= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0" ) & " min" )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Avg delivery time</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: f964d4c7-10e8-49e0-8213-050a78417cb4
+
+	measure 'HTML KPI On-Time Rate' =
+			
+			VAR Cur  = [On-Time Rate %]
+			VAR Prev = CALCULATE ( [On-Time Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>On-time rate</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 443acc01-f665-4217-b5a7-61b20e72154f
+
+	measure 'HTML KPI No Driver Rate' =
+			
+			VAR Cur  = [No Driver Rate %]
+			VAR Prev = CALCULATE ( [No Driver Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg <= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>No driver assigned</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 1e4f08a5-94eb-49cd-b2c3-4bb9f72c876d
+
+	measure 'HTML KPI Active Restaurants' =
+			
+			VAR Cur  = [Active Restaurants]
+			VAR Prev = CALCULATE ( [Active Restaurants], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Active restaurants</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: f5a4b133-21e9-4b75-9f4c-3f3ac8b2f1f9
+
+	measure 'HTML KPI Revenue per Restaurant' =
+			
+			VAR Cur  = [Revenue per Restaurant]
+			VAR Prev = CALCULATE ( [Revenue per Restaurant], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Revenue per restaurant</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 818c0ee9-adcb-45f1-8f74-d25dc2956e70
+
+	measure 'HTML KPI Active Drivers' =
+			
+			VAR Cur  = [Active Drivers]
+			VAR Prev = CALCULATE ( [Active Drivers], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Active drivers</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: f917508f-b32c-4d60-8fc1-adf6d5acdd8a
+
+	measure 'HTML KPI Customers' =
+			
+			VAR Cur  = [Total Customers]
+			VAR Prev = CALCULATE ( [Total Customers], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Customers</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: f340a410-0718-4ae0-9a5a-e589ed6c927b
+
+	measure 'HTML KPI Repeat Rate' =
+			
+			VAR Cur  = [Repeat Customer Rate %]
+			VAR Prev = CALCULATE ( [Repeat Customer Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Repeat customer rate</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: e5c85341-3df4-497a-b55f-f5d62ae97408
+
+	measure 'HTML KPI Revenue per Customer' =
+			
+			VAR Cur  = [Revenue per Customer]
+			VAR Prev = CALCULATE ( [Revenue per Customer], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Revenue per customer</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 4e67dc42-7c8c-4050-ad58-14d7de3c94ac
+
+	measure 'HTML KPI Orders per Customer' =
+			
+			VAR Cur  = [Orders per Customer]
+			VAR Prev = CALCULATE ( [Orders per Customer], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Orders per customer</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: c254e265-61d9-4634-a082-99595e239a97
+
+	measure 'HTML Insight Executive' =
+			
+			"<div style='" & [HTML Font] & "font-size:15px;line-height:1.4;color:#6E6E73;padding:2px'>" & [Executive Insight] & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: 29a55240-a365-4cc0-abee-3f7e5b23f0e7
+
+	measure 'HTML GMV by City' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T0 = ADDCOLUMNS ( FILTER ( VALUES ( dim_city[city_name] ), dim_city[city_name] <> "UNKNOWN" ), "@v", [Delivered GMV] )
+			VAR T = FILTER ( T0, [@v] > 0 )
+			VAR Mx = MAXX ( T, [@v] )
+			VAR Tot = SUMX ( T, [@v] )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>GMV by City with share</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:26%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_city[city_name] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:104px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & " · " & FORMAT ( DIVIDE ( [@v], Tot ), "0%" ) & "</div></div>",
+			    "", [@v], DESC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: c22ec13f-ed9c-4fa8-a332-84b0b2650747
+
+	measure 'HTML Support Scorecard' =
+			
+			VAR T =
+			    UNION (
+			        ROW ( "@i", 1, "@l", "Tickets",              "@v", FORMAT ( [Total Tickets], "#,0" ) ),
+			        ROW ( "@i", 2, "@l", "Per 100 orders",       "@v", FORMAT ( [Ticket Rate per 100 Orders], "0.0" ) ),
+			        ROW ( "@i", 3, "@l", "Resolved",             "@v", FORMAT ( [Resolution Rate %], "0%" ) ),
+			        ROW ( "@i", 4, "@l", "Avg CSAT",             "@v", FORMAT ( [Average CSAT], "0.0" ) ),
+			        ROW ( "@i", 5, "@l", "Avg resolution time",  "@v", FORMAT ( [Avg Resolution Hours], "0.0" ) & " h" ),
+			        ROW ( "@i", 6, "@l", "Unresolved",           "@v", FORMAT ( [Unresolved Tickets], "#,0" ) )
+			    )
+			RETURN
+			"<h2 style='font-size:16px; padding:0px 10px; text-align:center;'>Support Card</h2>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div><div style='font-size:24px;font-weight:700;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums'>" & [@v] & "</div>" &
+			    "<div style='" & [HTML Label] & "margin-top:2px'>" & [@l] & "</div></div>",
+			    "", [@i], ASC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: dc9e8e41-d9fa-4e52-ae93-8bdcae4038e2
+
+	measure 'HTML GMV by Cuisine' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T0 = ADDCOLUMNS ( VALUES ( dim_restaurant[cuisine_primary] ), "@v", [Delivered GMV] )
+			VAR T = TOPN ( 8, FILTER ( T0, [@v] > 0 ), [@v], DESC )
+			VAR Mx = MAXX ( T, [@v] )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>GMV by Cuisine</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_restaurant[cuisine_primary] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:72px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
+			    "", [@v], DESC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: e70778f1-b87e-402d-9a04-1e02d9e8c07b
+
+	measure 'HTML Cancellation Reasons' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T0 = ADDCOLUMNS ( VALUES ( fact_orders[cancellation_reason] ), "@v", [Cancelled Orders] )
+			VAR T = TOPN ( 5, FILTER ( T0, [@v] > 0 && NOT ISBLANK ( fact_orders[cancellation_reason] ) ), [@v], DESC )
+			VAR Mx = MAXX ( T, [@v] )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>Cancellation Reasons</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & fact_orders[cancellation_reason] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:56px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
+			    "", [@v], DESC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: 7b012403-b156-4bcc-a23c-3bcefc33e958
+
+	measure 'HTML On-Time by Vehicle' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T0 = ADDCOLUMNS ( VALUES ( dim_driver[vehicle_type] ), "@v", CALCULATE ( [On-Time Rate %], dim_driver[driver_sk] <> -1 ) )
+			VAR T = FILTER ( T0, NOT ISBLANK ( [@v] ) )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>On-Time by Vehicle</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:26%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_driver[vehicle_type] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( [@v] * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:56px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0%" ) & "</div></div>",
+			    "", [@v], DESC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: 58108650-962c-4d18-a241-59b329c16b32
+
+	measure 'HTML CSAT by Issue' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T0 = ADDCOLUMNS ( VALUES ( fact_support_tickets[issue_type] ), "@v", [Average CSAT] )
+			VAR T = FILTER ( T0, NOT ISBLANK ( [@v] ) )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>CSAT by Issue</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & fact_support_tickets[issue_type] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( [@v] / 5 * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:40px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0" ) & "</div></div>",
+			    "", [@v], ASC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: 7787db23-1c00-4379-92b5-a4385f35ff4e
+
+	measure 'HTML Surge vs No Surge' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T =
+			    UNION (
+			        ROW ( "@l", "Surge orders", "@v", [Avg Delay Surge (min)] ),
+			        ROW ( "@l", "No surge", "@v", [Avg Delay No Surge (min)] )
+			    )
+			VAR Mx = MAXX ( T, ABS ( [@v] ) )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>Surge Vs No Surge</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='width:30%'>" & [@l] & "</div>" &
+			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( ABS ( [@v] ), Mx ) * 100, "0" ) & "%'></div></div>" &
+			    "<div style='width:64px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0" ) & " min</div></div>",
+			    "", [@l], DESC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: b5bfee7d-ccd1-45b8-9109-e8f8ae2a9d95
+
+	measure 'HTML Promo Effect' =
+			
+			VAR T =
+			    UNION (
+			        ROW ( "@i", 1, "@l", "Orders with a promo", "@v", FORMAT ( [Promo Usage Rate %], "0%" ) ),
+			        ROW ( "@i", 2, "@l", "AOV with promo",      "@v", FORMAT ( [AOV with Promo], "#,0" ) ),
+			        ROW ( "@i", 3, "@l", "AOV without promo",   "@v", FORMAT ( [AOV without Promo], "#,0" ) ),
+			        ROW ( "@i", 4, "@l", "AOV lift",            "@v", FORMAT ( [Promo AOV Lift %], "+0.0%;-0.0%" ) )
+			    )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>Promo Effect</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 12px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div><div style='font-size:24px;font-weight:700;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums'>" & [@v] & "</div>" &
+			    "<div style='" & [HTML Label] & "margin-top:2px'>" & [@l] & "</div></div>",
+			    "", [@i], ASC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: d8397edf-ce7c-48e6-871b-71647a8109a9
+
+	measure 'HTML Supply Health' =
+			
+			VAR T =
+			    UNION (
+			        ROW ( "@i", 1, "@l", "Restaurant rating", "@v", FORMAT ( [Avg Restaurant Rating], "0.0" ) ),
+			        ROW ( "@i", 2, "@l", "Driver rating",     "@v", FORMAT ( [Avg Driver Rating], "0.0" ) ),
+			        ROW ( "@i", 3, "@l", "Top 10 share",      "@v", FORMAT ( [Top 10 Restaurant Share %], "0%" ) )
+			    )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>Supply Health</p>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px'>" &
+			CONCATENATEX (
+			    T,
+			    "<div><div style='" & [HTML Label] & "'>" & [@l] & "</div>" &
+			    "<div style='" & [HTML Big] & "margin-top:4px'>" & [@v] & "</div></div>",
+			    "", [@i], ASC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: c547c80d-961f-4a15-b78c-04096a9372be
+
+	measure 'HTML City Scorecard' =
+			
+			VAR Tr = [HTML Track]
+			VAR BarCss = [HTML Bar]
+			VAR T0 =
+			    ADDCOLUMNS (
+			        FILTER ( VALUES ( dim_city[city_name] ), dim_city[city_name] <> "UNKNOWN" ),
+			        "@t", [Avg Delivery Time (min)],
+			        "@l", [Late Rate %],
+			        "@d", [Avg Delivery Delay (min)],
+			        "@c", [Cancellation Rate %]
+			    )
+			VAR T = FILTER ( T0, NOT ISBLANK ( [@t] ) )
+			VAR MxL = MAXX ( T, [@l] )
+			VAR Th = "text-align:right;padding:6px 6px;font-weight:600;color:#6E6E73;font-size:12px;"
+			VAR Td = "text-align:right;padding:8px 6px;border-top:1px solid #E8E8ED;font-variant-numeric:tabular-nums;"
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>City Scorecard</p>" &
+			"<div style='padding:0px 10px;'><table style='" & [HTML Font] & "width:100%;border-collapse:collapse;font-size:13px;color:#1D1D1F;'>" &
+			"<tr><th style='" & Th & "text-align:left'>City</th><th style='" & Th & "'>Avg time</th><th style='" & Th & "'>Late rate</th><th style='" & Th & "'>Delay</th><th style='" & Th & "'>Cancelled</th></tr>" &
+			CONCATENATEX (
+			    T,
+			    "<tr><td style='" & Td & "text-align:left'>" & dim_city[city_name] & "</td>" &
+			    "<td style='" & Td & "'>" & FORMAT ( [@t], "0.0" ) & "</td>" &
+			    "<td style='" & Td & "'><div style='display:inline-block;width:56px;vertical-align:middle;margin-right:8px;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@l], MxL ) * 100, "0" ) & "%'></div></div>" & FORMAT ( [@l], "0.0%" ) & "</td>" &
+			    "<td style='" & Td & "'>" & FORMAT ( [@d], "0.0" ) & "</td>" &
+			    "<td style='" & Td & "'>" & FORMAT ( [@c], "0.0%" ) & "</td></tr>",
+			    "", [@l], DESC
+			) & "</table></div>"
+		displayFolder: 99 HTML
+		lineageTag: b8b5718d-6d63-4c6d-aef9-d9103881205f
+
+	measure 'HTML At-Risk Restaurants' =
+			
+			VAR Limit = 3.7
+			VAR T =
+			    TOPN (
+			        6,
+			        ADDCOLUMNS (
+			            FILTER (
+			                SUMMARIZE ( fact_orders, dim_restaurant[restaurant_sk], dim_restaurant[restaurant_name], dim_restaurant[rating] ),
+			                dim_restaurant[restaurant_sk] <> -1 && dim_restaurant[rating] < Limit
+			            ),
+			            "@v", [Delivered GMV]
+			        ),
+			        [@v], DESC
+			    )
+			VAR Th = "text-align:right;padding:6px 6px;font-weight:600;color:#6E6E73;font-size:12px;"
+			VAR Td = "text-align:right;padding:8px 6px;border-top:1px solid #E8E8ED;font-variant-numeric:tabular-nums;"
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>At-Risk Restaurants</p>" &
+			IF (
+			    COUNTROWS ( T ) = 0,
+			    "<div style='" & [HTML Font] & "padding:12px;color:#6E6E73;font-size:13px'>No restaurant with sales is rated below " & FORMAT ( Limit, "0.0" ) & ".</div>",
+			    "<div style='padding:0px 10px'><table style='" & [HTML Font] & "width:100%;border-collapse:collapse;font-size:13px;color:#1D1D1F'>" &
+			    "<tr><th style='" & Th & "text-align:left'>Restaurant</th><th style='" & Th & "'>Rating</th><th style='" & Th & "'>GMV</th></tr>" &
+			    CONCATENATEX (
+			        T,
+			        "<tr><td style='" & Td & "text-align:left'>" & dim_restaurant[restaurant_name] & "</td>" &
+			        "<td style='" & Td & "color:#991B1B;font-weight:600'>" & FORMAT ( dim_restaurant[rating], "0.0" ) & "</td>" &
+			        "<td style='" & Td & "'>" & FORMAT ( [@v], "#,0" ) & "</td></tr>",
+			        "", [@v], DESC
+			    ) & "</table></div>"
+			)
+		displayFolder: 99 HTML
+		lineageTag: 3cafef79-7b6b-4e2c-b681-839ee4a0dfcd
+
+	measure 'HTML Orders by Weekday' =
+			
+			VAR MaxPx = 140
+			VAR T =
+			    ADDCOLUMNS (
+			        VALUES ( DateTable[Day of Week] ),
+			        "@v", [Total Orders],
+			        "@n", CALCULATE ( MAX ( DateTable[Day Name] ) )
+			    )
+			VAR Mx = MAXX ( T, [@v] )
+			RETURN
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>Orders by Weekday</p>" &
+			"<div style='" & [HTML Font] & "display:flex;align-items:flex-end;gap:10px;padding:8px 4px 0'>" &
+			CONCATENATEX (
+			    T,
+			    "<div style='flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end'>" &
+			    "<div style='font-size:11px;color:#6E6E73;margin-bottom:4px'>" & FORMAT ( [@v], "#,0" ) & "</div>" &
+			    "<div style='width:100%;border-radius:6px 6px 0 0;background:" & IF ( DateTable[Day of Week] >= 6, "#8E8E93", "#0071E3" ) & ";height:" & FORMAT ( DIVIDE ( [@v], Mx ) * MaxPx, "0" ) & "px'></div>" &
+			    "<div style='font-size:12px;font-weight:600;color:#6E6E73;margin-top:6px'>" & LEFT ( [@n], 3 ) & "</div></div>",
+			    "", DateTable[Day of Week], ASC
+			) & "</div>"
+		displayFolder: 99 HTML
+		lineageTag: 95623903-452d-4a9a-87e0-6024e8074456
 
 	column Column
 		isHidden
