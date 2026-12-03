@@ -6,7 +6,8 @@
     "y": 77.64705882352942,
     "z": 4000,
     "height": 341.64705882352945,
-    "width": 480
+    "width": 480,
+    "tabOrder": 3000
   },
   "visualGroup": {
     "displayName": "Slicers",

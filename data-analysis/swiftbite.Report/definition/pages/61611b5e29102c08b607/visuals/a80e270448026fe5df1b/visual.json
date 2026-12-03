@@ -6,7 +6,8 @@
     "y": 217.41176470588235,
     "z": 0,
     "height": 124.23529411764706,
-    "width": 480
+    "width": 480,
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "slicer",

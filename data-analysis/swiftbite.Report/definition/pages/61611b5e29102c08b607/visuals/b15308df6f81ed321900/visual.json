@@ -6,7 +6,8 @@
     "y": 473.64705882352945,
     "z": 3000,
     "height": 38.82352941176471,
-    "width": 128
+    "width": 128,
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
