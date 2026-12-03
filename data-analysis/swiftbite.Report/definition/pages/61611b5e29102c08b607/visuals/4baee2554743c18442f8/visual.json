@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 128,
-    "z": 6000,
+    "z": 5000,
     "height": 256,
     "width": 624,
-    "tabOrder": 6000
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "STANDALONEhtmlContent443BE3AD55E043BF878BED274D3A6855",

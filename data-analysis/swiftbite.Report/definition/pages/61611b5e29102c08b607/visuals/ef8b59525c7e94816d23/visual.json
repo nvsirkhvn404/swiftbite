@@ -4,10 +4,10 @@
   "position": {
     "x": 624,
     "y": 400,
-    "z": 9000,
+    "z": 8000,
     "height": 304,
     "width": 640,
-    "tabOrder": 9000
+    "tabOrder": 0
   },
   "visual": {
     "visualType": "treemap",

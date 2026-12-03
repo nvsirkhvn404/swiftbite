@@ -3,15 +3,14 @@
   "name": "49208556e6da7765cd45",
   "position": {
     "x": 752,
-    "y": 80,
-    "z": 9000,
-    "height": 544,
+    "y": 128,
+    "z": 10500,
+    "height": 528,
     "width": 512,
-    "tabOrder": 3000
+    "tabOrder": 10000
   },
   "visualGroup": {
     "displayName": "Group 1",
     "groupMode": "ScaleMode"
-  },
-  "isHidden": true
+  }
 }

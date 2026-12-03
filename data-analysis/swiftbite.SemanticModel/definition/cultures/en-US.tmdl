@@ -184,6 +184,27 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "fact_payments.payment_status": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "fact_payments",
+			          "ConceptualProperty": "payment_status"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Payment Status": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
 			    }
 			  }
 			}

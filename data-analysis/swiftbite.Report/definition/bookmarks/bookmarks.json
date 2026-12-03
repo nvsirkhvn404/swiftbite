@@ -2,13 +2,40 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
   "items": [
     {
-      "name": "45e06a04c26809ac51b7"
+      "name": "9e564e0f4d5be7497174",
+      "displayName": "Page 1",
+      "children": [
+        "45e06a04c26809ac51b7",
+        "6083debbe297d1a8ddbc",
+        "b435c2813c5a2ef255ea"
+      ]
     },
     {
-      "name": "6083debbe297d1a8ddbc"
+      "name": "bef2a54e6fc376e7a6db",
+      "displayName": "Page 2",
+      "children": [
+        "2f48e6e1c1d6c965c8d9",
+        "9fc0c3a977b538e8cb95",
+        "dab906661c0672e0ac3a"
+      ]
     },
     {
-      "name": "b435c2813c5a2ef255ea"
+      "name": "684f366130f88cb532d2",
+      "displayName": "Page 3",
+      "children": [
+        "4f8d5c4c326dd8c2343a",
+        "39dc925a114bf076f571",
+        "bca47fbc790521b8b9ed"
+      ]
+    },
+    {
+      "name": "529de4264a75663f783e",
+      "displayName": "Page 4",
+      "children": [
+        "aa0635f2c545387c7c5d",
+        "07455caca37b1e9e11f7",
+        "5b756c09d2e47fc3c273"
+      ]
     }
   ]
 }
