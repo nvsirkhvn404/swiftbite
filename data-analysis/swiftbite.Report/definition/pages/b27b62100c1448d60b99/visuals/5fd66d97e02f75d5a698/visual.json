@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "HTML KPI Active Drivers"
+                  "Property": "HTML KPI Restaurant Rating"
                 }
               },
-              "queryRef": "_Measures.HTML KPI Active Drivers",
-              "nativeQueryRef": "HTML KPI Active Drivers"
+              "queryRef": "_Measures.HTML KPI Restaurant Rating",
+              "nativeQueryRef": "HTML KPI Restaurant Rating"
             }
           ]
         }

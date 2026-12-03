@@ -68,7 +68,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -83,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'City'"
+                  "Value": "'Cuisine'"
                 }
               }
             },
@@ -115,7 +114,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "parentGroupName": "b541e8da9204f0c83864"
 }

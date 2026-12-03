@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "HTML KPI No Driver Rate"
+                  "Property": "HTML KPI Surge Order Rate"
                 }
               },
-              "queryRef": "_Measures.HTML KPI No Driver Rate",
-              "nativeQueryRef": "HTML KPI No Driver Rate"
+              "queryRef": "_Measures.HTML KPI Surge Order Rate",
+              "nativeQueryRef": "HTML KPI Surge Order Rate"
             }
           ]
         }

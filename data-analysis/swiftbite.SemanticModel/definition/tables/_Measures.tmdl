@@ -1356,6 +1356,66 @@ table _Measures
 		displayFolder: 99 HTML
 		lineageTag: 95623903-452d-4a9a-87e0-6024e8074456
 
+	measure 'HTML KPI Surge Order Rate' =
+			
+			VAR Cur  = [Surge Order Rate %]
+			VAR Prev = CALCULATE ( [Surge Order Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Surge orders</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:#F2F2F7;color:#6E6E73'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 731eeb14-7ada-455b-b291-2cc865eeaf52
+
+	measure 'HTML KPI Restaurant Rating' =
+			
+			VAR Cur  = [Avg Restaurant Rating]
+			VAR Prev = CALCULATE ( [Avg Restaurant Rating], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.005
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.00" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.00" ) )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Restaurant rating</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 18b3fff4-8f45-4ccc-98b3-9f3d9ea97719
+
+	measure 'HTML KPI Payment Success Rate' =
+			
+			VAR Cur  = [Payment Success Rate %]
+			VAR Prev = CALCULATE ( [Payment Success Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
+			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
+			VAR Good = Chg >= 0
+			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			RETURN
+			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
+			"<div style='" & [HTML Label] & "'>Payment success</div>" &
+			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
+			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
+			"</div></div>"
+		displayFolder: 99 HTML
+		lineageTag: 47abac79-b82e-496b-95f6-8c793f5cba6c
+
 	column Column
 		isHidden
 		formatString: 0

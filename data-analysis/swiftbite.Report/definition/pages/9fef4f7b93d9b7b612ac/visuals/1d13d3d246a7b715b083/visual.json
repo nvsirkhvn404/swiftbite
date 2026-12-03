@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "HTML KPI Orders per Customer"
+                  "Property": "HTML KPI Payment Success Rate"
                 }
               },
-              "queryRef": "_Measures.HTML KPI Orders per Customer",
-              "nativeQueryRef": "HTML KPI Orders per Customer"
+              "queryRef": "_Measures.HTML KPI Payment Success Rate",
+              "nativeQueryRef": "HTML KPI Payment Success Rate"
             }
           ]
         }
