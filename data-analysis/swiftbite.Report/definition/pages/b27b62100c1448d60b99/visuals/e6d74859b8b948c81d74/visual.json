@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "e6d74859b8b948c81d74",
   "position": {
-    "x": 16,
+    "x": 688,
     "y": 416,
     "z": 8000,
     "height": 288,
-    "width": 400,
+    "width": 400.00000000000006,
     "tabOrder": 8000
   },
   "visual": {
@@ -71,6 +71,21 @@
         "isDefaultSort": true
       }
     },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "labelStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Percent of total'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "border": [
         {
@@ -123,7 +138,7 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "5D"
+                  "Value": "10D"
                 }
               }
             }

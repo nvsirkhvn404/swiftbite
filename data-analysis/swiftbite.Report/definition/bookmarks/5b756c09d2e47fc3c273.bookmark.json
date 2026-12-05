@@ -446,31 +446,6 @@
               "objects": {}
             }
           },
-          "dfe3c55842ee1a079f7a": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "5c5802b42d65b7652217",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "HTML Supply Health"
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "STANDALONEhtmlContent443BE3AD55E043BF878BED274D3A6855",
-              "objects": {}
-            }
-          },
           "e10e120c518448207225": {
             "filters": {
               "byExpr": [

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "a4000000000000000007",
   "position": {
-    "x": 896,
+    "x": 880,
     "y": 128,
     "z": 0,
     "height": 224,
-    "width": 368,
+    "width": 384,
     "tabOrder": 0
   },
   "visual": {
@@ -27,7 +27,7 @@
                 }
               },
               "queryRef": "fact_orders.payment_method",
-              "nativeQueryRef": "Payment method",
+              "nativeQueryRef": "payment_method",
               "active": true
             }
           ]
@@ -111,7 +111,7 @@
             "labelStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'Data value, percent of total'"
+                  "Value": "'Percent of total'"
                 }
               }
             }

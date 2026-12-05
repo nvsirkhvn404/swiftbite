@@ -20,16 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_payments"
+                      "Entity": "fact_orders"
                     }
                   },
                   "Property": "payment_method"
                 }
               },
-              "queryRef": "fact_payments.payment_method",
-              "nativeQueryRef": "Payment Method",
-              "active": true,
-              "displayName": "Payment Method"
+              "queryRef": "fact_orders.payment_method",
+              "nativeQueryRef": "payment_method",
+              "active": true
             }
           ]
         }

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "85e924b5007b982b7d35",
   "position": {
-    "x": 624,
+    "x": 640,
     "y": 128,
     "z": 6000,
     "height": 272,
@@ -84,7 +84,7 @@
       "padding": [
         {
           "properties": {
-            "top": {
+            "right": {
               "expr": {
                 "Literal": {
                   "Value": "0D"
@@ -98,14 +98,14 @@
                 }
               }
             },
-            "right": {
+            "bottom": {
               "expr": {
                 "Literal": {
                   "Value": "0D"
                 }
               }
             },
-            "bottom": {
+            "top": {
               "expr": {
                 "Literal": {
                   "Value": "0D"

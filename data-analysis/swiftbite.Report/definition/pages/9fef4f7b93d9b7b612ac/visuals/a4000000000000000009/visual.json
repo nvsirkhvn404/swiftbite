@@ -6,7 +6,7 @@
     "y": 128,
     "z": 1000,
     "height": 224,
-    "width": 288,
+    "width": 280,
     "tabOrder": 1000
   },
   "visual": {
@@ -111,7 +111,7 @@
             "labelStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'Data value, percent of total'"
+                  "Value": "'Data'"
                 }
               }
             }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "8aabb552c544a9c5c4cf",
   "position": {
-    "x": 16,
-    "y": 400,
+    "x": 656,
+    "y": 128,
     "z": 6000,
-    "height": 304,
-    "width": 592,
+    "height": 272,
+    "width": 608,
     "tabOrder": 1000
   },
   "visual": {
@@ -36,22 +36,17 @@
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Measure": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fact_orders"
-                        }
-                      },
-                      "Property": "order_id"
+                    "SourceRef": {
+                      "Entity": "_Measures"
                     }
                   },
-                  "Function": 5
+                  "Property": "Total Orders"
                 }
               },
-              "queryRef": "CountNonNull(fact_orders.order_id)",
-              "nativeQueryRef": "Count of order_id"
+              "queryRef": "_Measures.Total Orders",
+              "nativeQueryRef": "Total Orders"
             }
           ]
         }

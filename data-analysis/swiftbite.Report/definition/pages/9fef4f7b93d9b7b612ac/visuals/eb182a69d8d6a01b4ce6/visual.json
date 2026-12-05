@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
-  "name": "dfe3c55842ee1a079f7a",
+  "name": "eb182a69d8d6a01b4ce6",
   "position": {
     "x": 16,
     "y": 128,
-    "z": 9000,
-    "height": 160,
+    "z": 13001,
+    "height": 192,
     "width": 560,
-    "tabOrder": 9000
+    "tabOrder": 13002
   },
   "visual": {
     "visualType": "STANDALONEhtmlContent443BE3AD55E043BF878BED274D3A6855",
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "HTML Supply Health"
+                  "Property": "HTML CSAT by Issue"
                 }
               },
-              "queryRef": "_Measures.HTML Supply Health",
-              "nativeQueryRef": "HTML Supply Health"
+              "queryRef": "_Measures.HTML CSAT by Issue",
+              "nativeQueryRef": "HTML CSAT by Issue"
             }
           ]
         }

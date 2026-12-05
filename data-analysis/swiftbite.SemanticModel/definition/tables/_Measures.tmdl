@@ -328,80 +328,6 @@ table _Measures
 		displayFolder: 02 KPIs\Total Orders
 		lineageTag: 1df89ce5-cb3d-4268-8310-8682196971bf
 
-	measure 'Executive Insight' =
-			
-			VAR RevenueChange = [GMV MoM Var %]
-			VAR OrdersChange = [Total Orders MoM Var %]
-			VAR AOVChange = [AOV MoM Var %]
-			
-			VAR RevenueText =
-			    FORMAT(ABS(RevenueChange), "0.0%")
-			
-			VAR OrdersText =
-			    FORMAT(ABS(OrdersChange), "0.0%")
-			
-			VAR AOVText =
-			    FORMAT(ABS(AOVChange), "0.0%")
-			
-			RETURN
-			IF(
-			    ISBLANK(RevenueChange),
-			    "Select a period with a previous month to see the business pulse.",
-			
-			    SWITCH(
-			        TRUE(),
-			
-			        RevenueChange > 0 &&
-			        OrdersChange > 0 &&
-			        AOVChange > 0,
-			
-			        "Revenue grew " & RevenueText &
-			        " month over month. Orders rose " &
-			        OrdersText &
-			        " and average order value rose " &
-			        AOVText & ".",
-			
-			        RevenueChange > 0 &&
-			        OrdersChange > 0,
-			
-			        "Revenue grew " & RevenueText &
-			        " month over month, supported by higher order volume. " &
-			        "AOV was flat or lower.",
-			
-			        RevenueChange > 0 &&
-			        AOVChange > 0,
-			
-			        "Revenue grew " & RevenueText &
-			        " month over month despite softer order volume. " &
-			        "Higher AOV helped offset the decline.",
-			
-			        RevenueChange < 0 &&
-			        OrdersChange < 0 &&
-			        AOVChange < 0,
-			
-			        "Revenue fell " & RevenueText &
-			        " month over month as both order volume and AOV declined.",
-			
-			        RevenueChange < 0 &&
-			        OrdersChange < 0,
-			
-			        "Revenue fell " & RevenueText &
-			        " month over month, with lower order volume the main pressure point.",
-			
-			        RevenueChange < 0 &&
-			        AOVChange < 0,
-			
-			        "Revenue fell " & RevenueText &
-			        " month over month, with lower AOV adding pressure.",
-			
-			        "Revenue changed " &
-			        FORMAT(RevenueChange, "0.0%") &
-			        " month over month, with mixed movement in volume and AOV."
-			    )
-			)
-		displayFolder: 08 Dynamic Insights
-		lineageTag: 0144185c-5796-41e5-89dc-594c743ab865
-
 	measure 'GMV BG Color' =
 			SWITCH(
 			    TRUE(),
@@ -437,7 +363,7 @@ table _Measures
 			VAR customer_segment = IF(ISFILTERED(dim_customer[customer_segment]), 1, 0)
 			VAR city_name = IF(ISFILTERED(dim_city[city_name]), 1, 0)
 			VAR cuisine_primary = IF(ISFILTERED(dim_restaurant[cuisine_primary]), 1, 0)
-			VAR payment_method = IF(ISFILTERED(fact_payments[payment_method]), 1, 0)
+			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method]), 1, 0)
 			VAR date_filter = IF(ISFILTERED(DateTable[Date]), 1, 0)
 			VAR filter_count = customer_segment + city_name + cuisine_primary + payment_method + date_filter
 			RETURN "Filters (" & filter_count & ")"
@@ -604,22 +530,22 @@ table _Measures
 
 	measure 'Payment Success Rate %' = DIVIDE(CALCULATE(COUNTROWS(fact_payments), fact_payments[payment_status] = "SUCCESS"), COUNTROWS(fact_payments))
 		formatString: 0.0%
-		displayFolder: 09 Payments
+		displayFolder: 08 Payments
 		lineageTag: b0000000-0000-4000-8000-000000000010
 
 	measure 'Failed Payments' = CALCULATE(COUNTROWS(fact_payments), fact_payments[payment_status] = "FAILED")
 		formatString: #,##0
-		displayFolder: 09 Payments
+		displayFolder: 08 Payments
 		lineageTag: b0000000-0000-4000-8000-000000000011
 
 	measure 'Items Sold' = CALCULATE(SUM(fact_order_items[quantity]), fact_orders[order_status] = "DELIVERED")
 		formatString: #,##0
-		displayFolder: 10 Menu & Items
+		displayFolder: 09 Menu & Items
 		lineageTag: b0000000-0000-4000-8000-000000000012
 
 	measure 'Avg Items per Order' = DIVIDE([Items Sold], [Delivered Orders])
 		formatString: 0.00
-		displayFolder: 10 Menu & Items
+		displayFolder: 09 Menu & Items
 		lineageTag: b0000000-0000-4000-8000-000000000013
 
 	measure 'HTML Font' =
@@ -1067,12 +993,6 @@ table _Measures
 		displayFolder: 99 HTML
 		lineageTag: c254e265-61d9-4634-a082-99595e239a97
 
-	measure 'HTML Insight Executive' =
-			
-			"<div style='" & [HTML Font] & "font-size:15px;line-height:1.4;color:#6E6E73;padding:2px'>" & [Executive Insight] & "</div>"
-		displayFolder: 99 HTML
-		lineageTag: 29a55240-a365-4cc0-abee-3f7e5b23f0e7
-
 	measure 'HTML GMV by City' =
 			
 			VAR Tr = [HTML Track]
@@ -1127,7 +1047,7 @@ table _Measures
 			VAR Mx = MAXX ( T, [@v] )
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>GMV by Cuisine</p>" &
-			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
+			"<div style='" & [HTML Font] & "padding:0px 20px'>" &
 			CONCATENATEX (
 			    T,
 			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
@@ -1138,27 +1058,6 @@ table _Measures
 			) & "</div>"
 		displayFolder: 99 HTML
 		lineageTag: e70778f1-b87e-402d-9a04-1e02d9e8c07b
-
-	measure 'HTML Cancellation Reasons' =
-			
-			VAR Tr = [HTML Track]
-			VAR BarCss = [HTML Bar]
-			VAR T0 = ADDCOLUMNS ( VALUES ( fact_orders[cancellation_reason] ), "@v", [Cancelled Orders] )
-			VAR T = TOPN ( 5, FILTER ( T0, [@v] > 0 && NOT ISBLANK ( fact_orders[cancellation_reason] ) ), [@v], DESC )
-			VAR Mx = MAXX ( T, [@v] )
-			RETURN
-			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>Cancellation Reasons</p>" &
-			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
-			CONCATENATEX (
-			    T,
-			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
-			    "<div style='width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & fact_orders[cancellation_reason] & "</div>" &
-			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
-			    "<div style='width:56px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
-			    "", [@v], DESC
-			) & "</div>"
-		displayFolder: 99 HTML
-		lineageTag: 7b012403-b156-4bcc-a23c-3bcefc33e958
 
 	measure 'HTML On-Time by Vehicle' =
 			
@@ -1187,7 +1086,7 @@ table _Measures
 			VAR T0 = ADDCOLUMNS ( VALUES ( fact_support_tickets[issue_type] ), "@v", [Average CSAT] )
 			VAR T = FILTER ( T0, NOT ISBLANK ( [@v] ) )
 			RETURN
-			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>CSAT by Issue</p>" &
+			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>CSAT by Issue</p>" &
 			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
 			CONCATENATEX (
 			    T,
@@ -1196,33 +1095,9 @@ table _Measures
 			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( [@v] / 5 * 100, "0" ) & "%'></div></div>" &
 			    "<div style='width:40px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0" ) & "</div></div>",
 			    "", [@v], ASC
-			) & "</div>"
+			) & "</div>""
 		displayFolder: 99 HTML
 		lineageTag: 7787db23-1c00-4379-92b5-a4385f35ff4e
-
-	measure 'HTML Surge vs No Surge' =
-			
-			VAR Tr = [HTML Track]
-			VAR BarCss = [HTML Bar]
-			VAR T =
-			    UNION (
-			        ROW ( "@l", "Surge orders", "@v", [Avg Delay Surge (min)] ),
-			        ROW ( "@l", "No surge", "@v", [Avg Delay No Surge (min)] )
-			    )
-			VAR Mx = MAXX ( T, ABS ( [@v] ) )
-			RETURN
-			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>Surge Vs No Surge</p>" &
-			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
-			CONCATENATEX (
-			    T,
-			    "<div style='display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px;color:#1D1D1F'>" &
-			    "<div style='width:30%'>" & [@l] & "</div>" &
-			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( ABS ( [@v] ), Mx ) * 100, "0" ) & "%'></div></div>" &
-			    "<div style='width:64px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0" ) & " min</div></div>",
-			    "", [@l], DESC
-			) & "</div>"
-		displayFolder: 99 HTML
-		lineageTag: b5bfee7d-ccd1-45b8-9109-e8f8ae2a9d95
 
 	measure 'HTML Promo Effect' =
 			
@@ -1255,7 +1130,7 @@ table _Measures
 			    )
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>Supply Health</p>" &
-			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px'>" &
+			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(1,1fr);gap:8px;'>" &
 			CONCATENATEX (
 			    T,
 			    "<div><div style='" & [HTML Label] & "'>" & [@l] & "</div>" &
@@ -1331,30 +1206,6 @@ table _Measures
 			)
 		displayFolder: 99 HTML
 		lineageTag: 3cafef79-7b6b-4e2c-b681-839ee4a0dfcd
-
-	measure 'HTML Orders by Weekday' =
-			
-			VAR MaxPx = 140
-			VAR T =
-			    ADDCOLUMNS (
-			        VALUES ( DateTable[Day of Week] ),
-			        "@v", [Total Orders],
-			        "@n", CALCULATE ( MAX ( DateTable[Day Name] ) )
-			    )
-			VAR Mx = MAXX ( T, [@v] )
-			RETURN
-			"<p style='font-size:16px; font-weight: 600; padding:0px 10px;'>Orders by Weekday</p>" &
-			"<div style='" & [HTML Font] & "display:flex;align-items:flex-end;gap:10px;padding:8px 4px 0'>" &
-			CONCATENATEX (
-			    T,
-			    "<div style='flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end'>" &
-			    "<div style='font-size:11px;color:#6E6E73;margin-bottom:4px'>" & FORMAT ( [@v], "#,0" ) & "</div>" &
-			    "<div style='width:100%;border-radius:6px 6px 0 0;background:" & IF ( DateTable[Day of Week] >= 6, "#8E8E93", "#0071E3" ) & ";height:" & FORMAT ( DIVIDE ( [@v], Mx ) * MaxPx, "0" ) & "px'></div>" &
-			    "<div style='font-size:12px;font-weight:600;color:#6E6E73;margin-top:6px'>" & LEFT ( [@n], 3 ) & "</div></div>",
-			    "", DateTable[Day of Week], ASC
-			) & "</div>"
-		displayFolder: 99 HTML
-		lineageTag: 95623903-452d-4a9a-87e0-6024e8074456
 
 	measure 'HTML KPI Surge Order Rate' =
 			
