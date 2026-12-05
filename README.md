@@ -2,11 +2,31 @@
 
 SwiftBite is a fictional food delivery platform built as a data engineering project using Databricks.
 
-The project uses synthetic food delivery data to build a data pipeline with a Medallion Architecture. It covers data ingestion, cleaning, validation, event processing and dimensional modelling.
+The project uses synthetic food delivery data to build a data pipeline with a Medallion Architecture. It covers data ingestion, cleaning, validation, event processing and dimensional modelling. The Gold layer also feeds a four-page Power BI dashboard for revenue, operations, supply, and customer experience.
 
 ## Architecture
 
 ![SwiftBite Data Architecture](assets/swiftbite-data-architecture.png)
+
+## Dashboard
+
+The dashboard reads `swiftbite.gold` with DirectQuery and uses 121 DAX measures. Each page has its own filter pane for date, city, cuisine, customer segment, and payment method.
+
+| Executive Overview | Operations & Delivery |
+|:---:|:---:|
+| [![Executive Overview](assets/executive-overview.png)](assets/executive-overview.png) | [![Operations & Delivery](assets/operations-and-delivery.png)](assets/operations-and-delivery.png) |
+| GMV, orders, AOV, take rate, city mix, and top restaurants. | Delivery time, on-time rate, cancellations, surge, and weekday demand. |
+
+| Restaurant & Driver | Customer Experience |
+|:---:|:---:|
+| [![Restaurant & Driver](assets/restaurant-and-driver.png)](assets/restaurant-and-driver.png) | [![Customer Experience](assets/customer-experience.png)](assets/customer-experience.png) |
+| Active supply, cuisine mix, at-risk restaurants, and vehicle mix. | Retention, payment success, promo lift, tickets, CSAT, and revenue by segment. |
+
+The semantic model contains nine Gold tables, a calculated `DateTable`, and a disconnected `_Measures` table. `fact_orders` is the center of the model; customer, restaurant, driver, city, and date dimensions describe each order.
+
+Open [`data-analysis/swiftbite.pbip`](data-analysis/swiftbite.pbip) in Power BI Desktop. The HTML Content custom visual is bundled with the report, so no App Store install is required. DirectQuery refresh requires access to the Databricks SQL warehouse.
+
+See the [Data Analysis guide](data-analysis/README.md) for the model, page-by-page report map, and refresh steps.
 
 ## Dataset
 
@@ -29,6 +49,8 @@ Download the dataset from Kaggle before running the notebooks.
 - Delta Lake
 - Unity Catalog
 - Auto Loader
+- Power BI (PBIP, TMDL, DAX)
+- Databricks SQL warehouse (DirectQuery)
 
 ## Project Structure
 
@@ -36,7 +58,18 @@ Download the dataset from Kaggle before running the notebooks.
 SwiftBite/
 │
 ├── assets/
-│   └── swiftbite-data-architecture.png
+│   ├── swiftbite-data-architecture.png
+│   ├── executive-overview.png
+│   ├── operations-and-delivery.png
+│   ├── restaurant-and-driver.png
+│   └── customer-experience.png
+│
+├── data-analysis/
+│   ├── swiftbite.pbip
+│   ├── swiftbite.Report/
+│   ├── swiftbite.SemanticModel/
+│   ├── THIRD_PARTY_NOTICES.md
+│   └── README.md
 │
 ├── data-engineering/
 │   └── notebooks/
@@ -93,6 +126,7 @@ Upload the source files to the `swiftbite.landing.raw` volume before running `03
 - Track customer changes with SCD Type 2: `valid_from`, `valid_to`, `is_current`.
 - Build `fact_orders` with one row per order and no null foreign keys.
 - Rebuild facts and dimensions from Silver on each run.
+- Expose the star schema to Power BI through DirectQuery.
 - The optional `05_event_time_analysis` notebook adds `gold.hourly_event_counts`.
 
 ## Design Decisions
@@ -150,6 +184,8 @@ LIMIT 10;
 - SCD2 collapses multiple customer rows with the same `customer_id` and `signup_timestamp` to the latest ingested copy. The first version starts at midnight of the signup date so same-day orders can resolve.
 - `fact_orders` is rebuilt in full on each run. That is deliberate at this data size, not an incremental fact load.
 - The notebooks are run by hand in order. There is no orchestrator, scheduler, or CI.
+- The Power BI report uses DirectQuery. Opening it requires access to the Databricks SQL warehouse; credentials are not committed to the repository.
+- Dashboard screenshots use the synthetic dataset and are stored in `assets/`.
 
 ## Documentation
 
@@ -157,7 +193,9 @@ LIMIT 10;
 - [Pipeline Guide](docs/pipeline.md)
 - [Data Quality](docs/data-quality.md)
 - [Data Model](docs/data-model.md)
+- [Data Analysis and Dashboard](data-analysis/README.md)
+- [Third-Party Notices](data-analysis/THIRD_PARTY_NOTICES.md)
 
 ---
 
-*SwiftBite is a portfolio project built with synthetic data for learning and demonstrating data engineering workflows.*
+*SwiftBite is a portfolio project built with synthetic data for learning and demonstrating data engineering and analytics workflows.*

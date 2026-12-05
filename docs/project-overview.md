@@ -22,6 +22,7 @@ The data includes customers, restaurants, drivers, orders, payments, delivery ev
 - `-1` unknown members so facts never have null foreign keys.
 - Basic fact-grain and referential-integrity checks.
 - `OPTIMIZE ... ZORDER` for file layout.
+- A four-page Power BI dashboard over the Gold star schema, with DirectQuery and 121 DAX measures.
 
 ## Source files
 
@@ -29,4 +30,4 @@ The notebooks expect these CSV files: customers, restaurants, drivers, orders, o
 
 They also read JSONL files for order events, driver GPS, and restaurant status events.
 
-The raw data is kept outside this GitHub repository. The repository contains the notebooks and project documentation.
+The raw data is kept outside this GitHub repository. The repository contains the notebooks, the Power BI project, and the project documentation.
