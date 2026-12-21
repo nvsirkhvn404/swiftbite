@@ -23,12 +23,13 @@
                       "Entity": "fact_support_tickets"
                     }
                   },
-                  "Property": "priority"
+                  "Property": "priority_label"
                 }
               },
-              "queryRef": "fact_support_tickets.priority",
+              "queryRef": "fact_support_tickets.priority_label",
               "nativeQueryRef": "Priority",
-              "active": true
+              "active": true,
+              "displayName": "Priority"
             }
           ]
         },
@@ -149,7 +150,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#111827'"
+                      "Value": "'#001544'"
                     }
                   }
                 }

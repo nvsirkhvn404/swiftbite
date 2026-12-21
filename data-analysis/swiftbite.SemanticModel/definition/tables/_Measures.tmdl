@@ -108,7 +108,7 @@ table _Measures
 		lineageTag: a1a7d8bc-283b-4dc5-b868-e234e7069faf
 
 	measure 'Average CSAT' = AVERAGE(fact_support_tickets[customer_satisfaction])
-		formatString: 0.00
+		formatString: 0.0
 		displayFolder: 06 Customer Support
 		lineageTag: 9c3b9063-795f-44b1-bf0c-c1cd87da7565
 
@@ -169,8 +169,7 @@ table _Measures
 			CALCULATE (
 			    SUMX (
 			        fact_orders,
-			        fact_orders[subtotal] - fact_orders[discount_amount]
-			            + fact_orders[delivery_fee] + fact_orders[surge_fee]
+			        fact_orders[delivery_fee] + fact_orders[surge_fee]
 			    ),
 			    fact_orders[order_status] = "DELIVERED"
 			)
@@ -181,15 +180,27 @@ table _Measures
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
 
 	measure 'GMV 3M Avg' =
-			VAR CurrentMonth = MAX ( DateTable[Month-Year Sort] )
-			VAR Months =
-			    FILTER (
-			        ALLSELECTED ( DateTable ),
-			        DateTable[Month-Year Sort] <= CurrentMonth
-			            && DateTable[Month-Year Sort] > CurrentMonth - 3
+			VAR CurrentMonthSort = MAX ( DateTable[Month-Year Sort] )
+			VAR TrailingMonths =
+			    TOPN (
+			        3,
+			        FILTER (
+			            ALLSELECTED ( DateTable[Month-Year Sort], DateTable[Month-Year] ),
+			            DateTable[Month-Year Sort] <= CurrentMonthSort
+			        ),
+			        DateTable[Month-Year Sort], DESC
 			    )
 			RETURN
-			    AVERAGEX ( Months, [Delivered GMV] )
+			    AVERAGEX (
+			        TrailingMonths,
+			        VAR mSort = DateTable[Month-Year Sort]
+			        RETURN
+			            CALCULATE (
+			                [Delivered GMV],
+			                REMOVEFILTERS ( DateTable[Month-Year], DateTable[Month-Year Sort] ),
+			                DateTable[Month-Year Sort] = mSort
+			            )
+			    )
 		formatString: ₹#,##0
 		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: b0000000-0000-4000-8000-000000000003
@@ -249,47 +260,46 @@ table _Measures
 
 	measure 'HTML Font' =
 			
-			"font-family:system-ui,-apple-system,Segoe UI,sans-serif;"
+			"font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: 55c20a5a-b594-4b14-b593-3d82fc3fdcbc
 
 	measure 'HTML Label' =
 			
-			"font-size:12px;font-weight:600;color:#6E6E73;"
+			"font-size:12px;font-weight:600;color:#5B657A;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: 9c8b559c-795b-465e-99b1-7163101d7b58
 
 	measure 'HTML Big' =
 			
-			"font-size:28px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums;"
+			"font-size:26px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#001544;font-variant-numeric:tabular-nums;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: b8f9533d-b3e8-4894-aabb-e19b469ddced
 
 	measure 'HTML Pill' =
 			
-			"display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;"
+			"display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: d25e8a0f-9157-46c5-96ec-a9bcce0cb13f
 
 	measure 'HTML Track' =
 			
-			"height:8px;background:#E8E8ED;border-radius:4px;overflow:hidden;"
+			"height:8px;background:#E8EDF7;border-radius:4px;overflow:hidden;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: b3a1aa2f-632e-492f-9b40-acca606b91e4
 
 	measure 'HTML Bar' =
 			
-			"height:100%;background:#0044FF;border-radius:4px;"
+			"height:100%;background:#0050FF;border-radius:4px;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: 0ef14af7-6b8d-40ff-8de0-afffca41f8dd
 
 	measure 'Take Rate %' =
 			
 			DIVIDE ( [Platform Revenue], [Delivered GMV] )
+		formatString: 0.0%
 		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: 80eb4005-9943-49b3-8d3f-7268cedef885
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Top 10 Restaurant Share %' =
 			
@@ -304,26 +314,29 @@ table _Measures
 			        SUMX ( Top10, [Delivered GMV] ),
 			        CALCULATE ( [Delivered GMV], ALLSELECTED ( dim_restaurant ) )
 			    )
+		formatString: 0.0%
 		displayFolder: 03 Restaurants & Drivers
 		lineageTag: d60b5da9-0ed3-4113-9dab-b826caa2eec3
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'HTML KPI Delivered GMV' =
 			
 			VAR Cur  = [Delivered GMV]
-			VAR Prev = CALCULATE ( [Delivered GMV], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Delivered GMV], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Delivered GMV], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
-			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR V    = IF ( ISBLANK ( Cur ), "–", "₹" & IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Delivered GMV</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -333,18 +346,22 @@ table _Measures
 	measure 'HTML KPI Total Orders' =
 			
 			VAR Cur  = [Total Orders]
-			VAR Prev = CALCULATE ( [Total Orders], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Total Orders], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Total Orders], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Total orders</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -354,18 +371,22 @@ table _Measures
 	measure 'HTML KPI Average Order Value' =
 			
 			VAR Cur  = [Average Order Value]
-			VAR Prev = CALCULATE ( [Average Order Value], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Average Order Value], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Average Order Value], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
-			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR V    = IF ( ISBLANK ( Cur ), "–", "₹" & FORMAT ( Cur, "#,0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Average order value</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -375,18 +396,22 @@ table _Measures
 	measure 'HTML KPI Cancellation Rate' =
 			
 			VAR Cur  = [Cancellation Rate %]
-			VAR Prev = CALCULATE ( [Cancellation Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Cancellation Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Cancellation Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg <= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Cancellation rate</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -396,18 +421,22 @@ table _Measures
 	measure 'HTML KPI Platform Revenue' =
 			
 			VAR Cur  = [Platform Revenue]
-			VAR Prev = CALCULATE ( [Platform Revenue], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Platform Revenue], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Platform Revenue], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
-			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR V    = IF ( ISBLANK ( Cur ), "–", "₹" & IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Platform revenue</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -417,18 +446,22 @@ table _Measures
 	measure 'HTML KPI Take Rate' =
 			
 			VAR Cur  = [Take Rate %]
-			VAR Prev = CALCULATE ( [Take Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Take Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Take Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Take rate</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -457,10 +490,10 @@ table _Measures
 			"<div style='" & [HTML Font] & "padding:0px 10px;'>" &
 			CONCATENATEX (
 			    T,
-			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#001544'>" &
 			    "<div style='width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_restaurant[restaurant_name] & "</div>" &
 			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
-			    "<div style='width:72px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
+			    "<div style='width:86px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>₹" & FORMAT ( [@v], "#,0" ) & "</div></div>",
 			    "", [@v], DESC
 			) & "</div>"
 		displayFolder: 99 HTML\Visuals
@@ -469,18 +502,22 @@ table _Measures
 	measure 'HTML KPI Avg Delivery Time' =
 			
 			VAR Cur  = [Avg Delivery Time (min)]
-			VAR Prev = CALCULATE ( [Avg Delivery Time (min)], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Avg Delivery Time (min)], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Avg Delivery Time (min)], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg <= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0" ) & " min" )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Avg delivery time</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -490,18 +527,22 @@ table _Measures
 	measure 'HTML KPI On-Time Rate' =
 			
 			VAR Cur  = [On-Time Rate %]
-			VAR Prev = CALCULATE ( [On-Time Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [On-Time Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [On-Time Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>On-time rate</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -511,18 +552,22 @@ table _Measures
 	measure 'HTML KPI No Driver Rate' =
 			
 			VAR Cur  = [No Driver Rate %]
-			VAR Prev = CALCULATE ( [No Driver Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [No Driver Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [No Driver Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg <= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>No driver assigned</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -532,18 +577,22 @@ table _Measures
 	measure 'HTML KPI Active Restaurants' =
 			
 			VAR Cur  = [Active Restaurants]
-			VAR Prev = CALCULATE ( [Active Restaurants], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Active Restaurants], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Active Restaurants], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Active restaurants</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -553,18 +602,22 @@ table _Measures
 	measure 'HTML KPI Revenue per Restaurant' =
 			
 			VAR Cur  = [Revenue per Restaurant]
-			VAR Prev = CALCULATE ( [Revenue per Restaurant], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Revenue per Restaurant], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Revenue per Restaurant], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
-			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR V    = IF ( ISBLANK ( Cur ), "–", "₹" & IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Revenue per restaurant</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -574,18 +627,22 @@ table _Measures
 	measure 'HTML KPI Active Drivers' =
 			
 			VAR Cur  = [Active Drivers]
-			VAR Prev = CALCULATE ( [Active Drivers], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Active Drivers], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Active Drivers], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Active drivers</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -595,18 +652,22 @@ table _Measures
 	measure 'HTML KPI Customers' =
 			
 			VAR Cur  = [Total Customers]
-			VAR Prev = CALCULATE ( [Total Customers], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Total Customers], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Total Customers], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", IF ( Cur >= 1000000, FORMAT ( Cur / 1000000, "#,0.0" ) & "M", IF ( Cur >= 1000, FORMAT ( Cur / 1000, "#,0.0" ) & "K", FORMAT ( Cur, "#,0" ) ) ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Customers</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -616,18 +677,22 @@ table _Measures
 	measure 'HTML KPI Repeat Rate' =
 			
 			VAR Cur  = [Repeat Customer Rate %]
-			VAR Prev = CALCULATE ( [Repeat Customer Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Repeat Customer Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Repeat Customer Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Repeat customer rate</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -637,18 +702,22 @@ table _Measures
 	measure 'HTML KPI Revenue per Customer' =
 			
 			VAR Cur  = [Revenue per Customer]
-			VAR Prev = CALCULATE ( [Revenue per Customer], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Revenue per Customer], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Revenue per Customer], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
-			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "#,0" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR V    = IF ( ISBLANK ( Cur ), "–", "₹" & FORMAT ( Cur, "#,0" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Revenue per customer</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -658,18 +727,22 @@ table _Measures
 	measure 'HTML KPI Orders per Customer' =
 			
 			VAR Cur  = [Orders per Customer]
-			VAR Prev = CALCULATE ( [Orders per Customer], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = DIVIDE ( Cur - Prev, Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Orders per Customer], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Orders per Customer], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), DIVIDE ( CurM - PrevM, PrevM ) )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.0%" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Orders per customer</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -689,10 +762,10 @@ table _Measures
 			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
 			CONCATENATEX (
 			    T,
-			    "<div style='display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;color:#001544'>" &
 			    "<div style='width:26%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_city[city_name] & "</div>" &
 			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
-			    "<div style='width:104px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & " · " & FORMAT ( DIVIDE ( [@v], Tot ), "0%" ) & "</div></div>",
+			    "<div style='width:124px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>₹" & FORMAT ( [@v], "#,0" ) & " · " & FORMAT ( DIVIDE ( [@v], Tot ), "0%" ) & "</div></div>",
 			    "", [@v], DESC
 			) & "</div>"
 		displayFolder: 99 HTML\Visuals
@@ -705,7 +778,7 @@ table _Measures
 			        ROW ( "@i", 1, "@l", "Tickets",              "@v", FORMAT ( [Total Tickets], "#,0" ) ),
 			        ROW ( "@i", 2, "@l", "Per 100 orders",       "@v", FORMAT ( [Ticket Rate per 100 Orders], "0.0" ) ),
 			        ROW ( "@i", 3, "@l", "Resolved",             "@v", FORMAT ( [Resolution Rate %], "0%" ) ),
-			        ROW ( "@i", 4, "@l", "Avg CSAT",             "@v", FORMAT ( [Average CSAT], "0.0" ) ),
+			        ROW ( "@i", 4, "@l", "Avg CSAT",             "@v", FORMAT ( [Average CSAT], "0.0" ) & " / 5" ),
 			        ROW ( "@i", 5, "@l", "Avg resolution time",  "@v", FORMAT ( [Avg Resolution Hours], "0.0" ) & " h" ),
 			        ROW ( "@i", 6, "@l", "Unresolved",           "@v", FORMAT ( [Unresolved Tickets], "#,0" ) )
 			    )
@@ -714,7 +787,7 @@ table _Measures
 			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px'>" &
 			CONCATENATEX (
 			    T,
-			    "<div><div style='font-size:24px;font-weight:700;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums'>" & [@v] & "</div>" &
+			    "<div><div style='font-size:24px;font-weight:700;letter-spacing:-0.02em;color:#001544;font-variant-numeric:tabular-nums'>" & [@v] & "</div>" &
 			    "<div style='" & [HTML Label] & "margin-top:2px'>" & [@l] & "</div></div>",
 			    "", [@i], ASC
 			) & "</div>"
@@ -733,10 +806,10 @@ table _Measures
 			"<div style='" & [HTML Font] & "padding:0px 20px'>" &
 			CONCATENATEX (
 			    T,
-			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px;color:#001544'>" &
 			    "<div style='width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & dim_restaurant[cuisine_primary] & "</div>" &
 			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( DIVIDE ( [@v], Mx ) * 100, "0" ) & "%'></div></div>" &
-			    "<div style='width:72px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
+			    "<div style='width:86px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>₹" & FORMAT ( [@v], "#,0" ) & "</div></div>",
 			    "", [@v], DESC
 			) & "</div>"
 		displayFolder: 99 HTML\Visuals
@@ -746,19 +819,19 @@ table _Measures
 			
 			VAR Tr = [HTML Track]
 			VAR BarCss = [HTML Bar]
-			VAR T0 = ADDCOLUMNS ( VALUES ( fact_support_tickets[issue_type] ), "@v", [Average CSAT] )
+			VAR T0 = ADDCOLUMNS ( VALUES ( fact_support_tickets[issue_type_label] ), "@v", [Average CSAT] )
 			VAR T = FILTER ( T0, NOT ISBLANK ( [@v] ) )
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>CSAT by Issue</p>" &
 			"<div style='" & [HTML Font] & "padding:0px 10px'>" &
 			CONCATENATEX (
 			    T,
-			    "<div style='display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:#1D1D1F'>" &
-			    "<div style='width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & fact_support_tickets[issue_type] & "</div>" &
+			    "<div style='display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:#001544'>" &
+			    "<div style='width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & fact_support_tickets[issue_type_label] & "</div>" &
 			    "<div style='flex:1;" & Tr & "'><div style='" & BarCss & "width:" & FORMAT ( [@v] / 5 * 100, "0" ) & "%'></div></div>" &
-			    "<div style='width:40px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0" ) & "</div></div>",
+			    "<div style='width:58px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>" & FORMAT ( [@v], "0.0" ) & " / 5</div></div>",
 			    "", [@v], ASC
-			) & "</div>""
+			) & "</div>"
 		displayFolder: 99 HTML\Visuals
 		lineageTag: 7787db23-1c00-4379-92b5-a4385f35ff4e
 
@@ -766,17 +839,17 @@ table _Measures
 			
 			VAR T =
 			    UNION (
-			        ROW ( "@i", 1, "@l", "Orders with a promo", "@v", FORMAT ( [Promo Usage Rate %], "0%" ) ),
-			        ROW ( "@i", 2, "@l", "AOV with promo",      "@v", FORMAT ( [AOV with Promo], "#,0" ) ),
-			        ROW ( "@i", 3, "@l", "AOV without promo",   "@v", FORMAT ( [AOV without Promo], "#,0" ) ),
-			        ROW ( "@i", 4, "@l", "AOV lift",            "@v", FORMAT ( [Promo AOV Lift %], "+0.0%;-0.0%" ) )
+			        ROW ( "@i", 1, "@l", "Orders with a promo", "@v", FORMAT ( [Promo Usage Rate %], "0.0%" ) ),
+			        ROW ( "@i", 2, "@l", "Net AOV (promo)",     "@v", "₹" & FORMAT ( [AOV with Promo], "#,0" ) ),
+			        ROW ( "@i", 3, "@l", "Net AOV (no promo)",  "@v", "₹" & FORMAT ( [AOV without Promo], "#,0" ) ),
+			        ROW ( "@i", 4, "@l", "Net AOV lift",        "@v", FORMAT ( [Promo AOV Lift %], "+0.0%;-0.0%" ) )
 			    )
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>Promo Effect</p>" &
 			"<div style='" & [HTML Font] & "padding:0px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 12px'>" &
 			CONCATENATEX (
 			    T,
-			    "<div><div style='font-size:24px;font-weight:700;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums'>" & [@v] & "</div>" &
+			    "<div><div style='font-size:24px;font-weight:700;letter-spacing:-0.02em;color:#001544;font-variant-numeric:tabular-nums'>" & [@v] & "</div>" &
 			    "<div style='" & [HTML Label] & "margin-top:2px'>" & [@l] & "</div></div>",
 			    "", [@i], ASC
 			) & "</div>"
@@ -787,9 +860,9 @@ table _Measures
 			
 			VAR T =
 			    UNION (
-			        ROW ( "@i", 1, "@l", "Restaurant rating", "@v", FORMAT ( [Avg Restaurant Rating], "0.0" ) ),
-			        ROW ( "@i", 2, "@l", "Driver rating",     "@v", FORMAT ( [Avg Driver Rating], "0.0" ) ),
-			        ROW ( "@i", 3, "@l", "Top 10 share",      "@v", FORMAT ( [Top 10 Restaurant Share %], "0%" ) )
+			        ROW ( "@i", 1, "@l", "Restaurant rating", "@v", FORMAT ( [Avg Restaurant Rating], "0.00" ) ),
+			        ROW ( "@i", 2, "@l", "Driver rating",     "@v", FORMAT ( [Avg Driver Rating], "0.00" ) ),
+			        ROW ( "@i", 3, "@l", "Top 10 share",      "@v", FORMAT ( [Top 10 Restaurant Share %], "0.0%" ) )
 			    )
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>Supply Health</p>" &
@@ -817,12 +890,12 @@ table _Measures
 			    )
 			VAR T = FILTER ( T0, NOT ISBLANK ( [@t] ) )
 			VAR MxL = MAXX ( T, [@l] )
-			VAR Th = "text-align:right;padding:6px 6px;font-weight:600;color:#6E6E73;font-size:12px;"
-			VAR Td = "text-align:right;padding:8px 6px;border-top:1px solid #E8E8ED;font-variant-numeric:tabular-nums;"
+			VAR Th = "text-align:right;padding:6px 6px;font-weight:600;color:#5B657A;font-size:12px;"
+			VAR Td = "text-align:right;padding:8px 6px;border-top:1px solid #D9E1F0;font-variant-numeric:tabular-nums;"
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>City Scorecard</p>" &
-			"<div style='padding:0px 10px;'><table style='" & [HTML Font] & "width:100%;border-collapse:collapse;font-size:13px;color:#1D1D1F;'>" &
-			"<tr><th style='" & Th & "text-align:left'>City</th><th style='" & Th & "'>Avg time</th><th style='" & Th & "'>Late rate</th><th style='" & Th & "'>Delay</th><th style='" & Th & "'>Cancelled</th></tr>" &
+			"<div style='padding:0px 10px;'><table style='" & [HTML Font] & "width:100%;border-collapse:collapse;font-size:13px;color:#001544;'>" &
+			"<tr><th style='" & Th & "text-align:left'>City</th><th style='" & Th & "'>Avg time (min)</th><th style='" & Th & "'>Late rate</th><th style='" & Th & "'>Delay (min)</th><th style='" & Th & "'>Cancelled</th></tr>" &
 			CONCATENATEX (
 			    T,
 			    "<tr><td style='" & Td & "text-align:left'>" & dim_city[city_name] & "</td>" &
@@ -844,26 +917,26 @@ table _Measures
 			        ADDCOLUMNS (
 			            FILTER (
 			                SUMMARIZE ( fact_orders, dim_restaurant[restaurant_sk], dim_restaurant[restaurant_name], dim_restaurant[rating] ),
-			                dim_restaurant[restaurant_sk] <> -1 && dim_restaurant[rating] < Limit
+			                dim_restaurant[restaurant_sk] <> -1 && NOT ISBLANK ( dim_restaurant[rating] ) && dim_restaurant[rating] < Limit
 			            ),
 			            "@v", [Delivered GMV]
 			        ),
 			        [@v], DESC
 			    )
-			VAR Th = "text-align:right;padding:6px 6px;font-weight:600;color:#6E6E73;font-size:12px;"
-			VAR Td = "text-align:right;padding:8px 6px;border-top:1px solid #E8E8ED;font-variant-numeric:tabular-nums;"
+			VAR Th = "text-align:right;padding:6px 6px;font-weight:600;color:#5B657A;font-size:12px;"
+			VAR Td = "text-align:right;padding:8px 6px;border-top:1px solid #D9E1F0;font-variant-numeric:tabular-nums;"
 			RETURN
 			"<p style='font-size:16px; font-weight: 600; padding:0px 10px; text-align:center;'>At-Risk Restaurants</p>" &
 			IF (
 			    COUNTROWS ( T ) = 0,
-			    "<div style='" & [HTML Font] & "padding:12px;color:#6E6E73;font-size:13px'>No restaurant with sales is rated below " & FORMAT ( Limit, "0.0" ) & ".</div>",
-			    "<div style='padding:0px 10px'><table style='" & [HTML Font] & "width:100%;border-collapse:collapse;font-size:13px;color:#1D1D1F'>" &
+			    "<div style='" & [HTML Font] & "padding:12px;color:#5B657A;font-size:13px'>No restaurant with sales is rated below " & FORMAT ( Limit, "0.0" ) & ".</div>",
+			    "<div style='padding:0px 10px'><table style='" & [HTML Font] & "width:100%;border-collapse:collapse;font-size:13px;color:#001544'>" &
 			    "<tr><th style='" & Th & "text-align:left'>Restaurant</th><th style='" & Th & "'>Rating</th><th style='" & Th & "'>GMV</th></tr>" &
 			    CONCATENATEX (
 			        T,
 			        "<tr><td style='" & Td & "text-align:left'>" & dim_restaurant[restaurant_name] & "</td>" &
-			        "<td style='" & Td & "color:#991B1B;font-weight:600'>" & FORMAT ( dim_restaurant[rating], "0.0" ) & "</td>" &
-			        "<td style='" & Td & "'>" & FORMAT ( [@v], "#,0" ) & "</td></tr>",
+			        "<td style='" & Td & "color:#991B1B;font-weight:600'>" & FORMAT ( dim_restaurant[rating], "0.00" ) & "</td>" &
+			        "<td style='" & Td & "'>₹" & FORMAT ( [@v], "#,0" ) & "</td></tr>",
 			        "", [@v], DESC
 			    ) & "</table></div>"
 			)
@@ -873,17 +946,21 @@ table _Measures
 	measure 'HTML KPI Surge Order Rate' =
 			
 			VAR Cur  = [Surge Order Rate %]
-			VAR Prev = CALCULATE ( [Surge Order Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Surge Order Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Surge Order Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Surge orders</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
-			"<div style='" & [HTML Pill] & "background:#F2F2F7;color:#6E6E73'>" & Txt & "</div>" &
+			"<div style='" & [HTML Pill] & "background:#F5F7FC;color:#5B657A'>" & Txt & "</div>" &
 			"</div></div>"
 		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 731eeb14-7ada-455b-b291-2cc865eeaf52
@@ -891,18 +968,22 @@ table _Measures
 	measure 'HTML KPI Restaurant Rating' =
 			
 			VAR Cur  = [Avg Restaurant Rating]
-			VAR Prev = CALCULATE ( [Avg Restaurant Rating], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Avg Restaurant Rating], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Avg Restaurant Rating], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.005
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.00" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.00" ) )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ), "0.00" ) & " MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Restaurant rating</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
@@ -912,18 +993,22 @@ table _Measures
 	measure 'HTML KPI Payment Success Rate' =
 			
 			VAR Cur  = [Payment Success Rate %]
-			VAR Prev = CALCULATE ( [Payment Success Rate %], DATEADD ( DateTable[Date], -1, MONTH ) )
-			VAR Chg  = IF ( ISBLANK ( Cur ) || ISBLANK ( Prev ), BLANK (), Cur - Prev )
+			VAR LatestMonth  = MAX ( DateTable[Month-Year Sort] )
+			VAR PrevMonthRow = TOPN ( 1, FILTER ( ALL ( DateTable[Month-Year Sort] ), DateTable[Month-Year Sort] < LatestMonth ), DateTable[Month-Year Sort], DESC )
+			VAR PrevMonth    = MAXX ( PrevMonthRow, DateTable[Month-Year Sort] )
+			VAR CurM         = CALCULATE ( [Payment Success Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = LatestMonth )
+			VAR PrevM        = IF ( NOT ISBLANK ( PrevMonth ), CALCULATE ( [Payment Success Rate %], REMOVEFILTERS ( DateTable ), DateTable[Month-Year Sort] = PrevMonth ) )
+			VAR Chg  = IF ( ISBLANK ( CurM ) || ISBLANK ( PrevM ), BLANK (), CurM - PrevM )
 			VAR Flat = ISBLANK ( Chg ) || ABS ( Chg ) < 0.001
 			VAR Good = Chg >= 0
 			VAR V    = IF ( ISBLANK ( Cur ), "–", FORMAT ( Cur, "0.0%" ) )
-			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt" )
-			VAR Bg   = IF ( Flat, "#F2F2F7", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
-			VAR Fg   = IF ( Flat, "#6E6E73", IF ( Good, "#166534", "#991B1B" ) )
+			VAR Txt  = IF ( ISBLANK ( Chg ), "–", IF ( Flat, "→ ", IF ( Chg > 0, "▲ ", "▼ " ) ) & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pt MoM" )
+			VAR Bg   = IF ( Flat, "#F5F7FC", IF ( Good, "#DCFCE7", "#FEE2E2" ) )
+			VAR Fg   = IF ( Flat, "#5B657A", IF ( Good, "#166534", "#991B1B" ) )
 			RETURN
 			"<div style='" & [HTML Font] & "padding:12px 14px'>" &
 			"<div style='" & [HTML Label] & "'>Payment success</div>" &
-			"<div style='display:flex;align-items:center;gap:8px;margin-top:4px'>" &
+			"<div style='display:flex;align-items:center;gap:6px;margin-top:4px'>" &
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"

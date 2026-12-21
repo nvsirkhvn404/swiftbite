@@ -1,13 +1,116 @@
 {
   "name": "Custom",
   "dataColors": [
-    "#0044FF",
-    "#C9CDD3",
-    "#E66C37",
-    "#6B007B",
-    "#E044A7",
-    "#744EC2",
-    "#D9B300",
-    "#D64550"
-  ]
+    "#0050FF",
+    "#8FA3CF",
+    "#FFB547",
+    "#001544",
+    "#3373FF",
+    "#B8C5E0",
+    "#FFD08A",
+    "#334469"
+  ],
+  "foreground": "#001544",
+  "foregroundNeutralSecondary": "#5B657A",
+  "foregroundNeutralTertiary": "#8FA3CF",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F5F7FC",
+  "backgroundNeutral": "#D9E1F0",
+  "tableAccent": "#0050FF",
+  "good": "#166534",
+  "neutral": "#FFB547",
+  "bad": "#991B1B",
+  "maximum": "#0050FF",
+  "center": "#FFB547",
+  "minimum": "#E8EDF7",
+  "hyperlink": "#0050FF",
+  "visitedHyperlink": "#001544",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Inter",
+      "color": "#001544"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Inter",
+      "color": "#001544"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Inter",
+      "color": "#001544"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Inter",
+      "color": "#5B657A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [
+          {
+            "radius": 16,
+            "color": {
+              "solid": {
+                "color": "#8FA3CF"
+              }
+            }
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Inter",
+            "fontColor": {
+              "solid": {
+                "color": "#001544"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "fontFamily": "Inter",
+            "labelColor": {
+              "solid": {
+                "color": "#5B657A"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "fontFamily": "Inter",
+            "labelColor": {
+              "solid": {
+                "color": "#5B657A"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "fontFamily": "Inter",
+            "labelColor": {
+              "solid": {
+                "color": "#001544"
+              }
+            }
+          }
+        ],
+        "labels": [
+          {
+            "fontFamily": "Inter",
+            "color": {
+              "solid": {
+                "color": "#001544"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
 }

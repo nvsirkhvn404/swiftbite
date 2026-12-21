@@ -23,10 +23,10 @@
                       "Entity": "fact_orders"
                     }
                   },
-                  "Property": "cancellation_reason"
+                  "Property": "cancellation_reason_label"
                 }
               },
-              "queryRef": "fact_orders.cancellation_reason",
+              "queryRef": "fact_orders.cancellation_reason_label",
               "nativeQueryRef": "Cancellation Reason",
               "active": true,
               "displayName": "Cancellation Reason"

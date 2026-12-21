@@ -126,6 +126,15 @@ table dim_driver
 
 		annotation SummarizationSetBy = Automatic
 
+	column vehicle_type_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 2b2badbb-9cd3-46a8-912f-b5946d214464
+		summarizeBy: none
+		sourceColumn: vehicle_type_label
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_driver = m
 		mode: directQuery
 		source =
@@ -133,7 +142,8 @@ table dim_driver
 				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
 				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
 				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
-				    dim_driver_Table = gold_Schema{[Name="dim_driver",Kind="Table"]}[Data]
+				    dim_driver_Table = gold_Schema{[Name="dim_driver",Kind="Table"]}[Data],
+				    AddedVehicleLabel = Table.AddColumn(dim_driver_Table, "vehicle_type_label", each if [vehicle_type] = "BIKE" then "Bike" else if [vehicle_type] = "SCOOTER" then "Scooter" else if [vehicle_type] = "EV_BIKE" then "EV Bike" else if [vehicle_type] = "CAR" then "Car" else [vehicle_type], type text)
 				in
-				    dim_driver_Table
+				    AddedVehicleLabel
 

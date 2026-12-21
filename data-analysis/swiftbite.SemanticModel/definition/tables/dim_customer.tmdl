@@ -104,6 +104,15 @@ table dim_customer
 
 		annotation SummarizationSetBy = Automatic
 
+	column customer_segment_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: ee15ce74-f380-48d4-934b-64c0ba7ce68f
+		summarizeBy: none
+		sourceColumn: customer_segment_label
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_customer = m
 		mode: directQuery
 		source =
@@ -111,7 +120,8 @@ table dim_customer
 				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
 				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
 				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
-				    dim_customer_Table = gold_Schema{[Name="dim_customer",Kind="Table"]}[Data]
+				    dim_customer_Table = gold_Schema{[Name="dim_customer",Kind="Table"]}[Data],
+				    AddedSegmentLabel = Table.AddColumn(dim_customer_Table, "customer_segment_label", each if [customer_segment] = "REGULAR" then "Regular" else if [customer_segment] = "GOLD" then "Gold" else if [customer_segment] = "SUPER_SAVER" then "Super Saver" else if [customer_segment] = "UNKNOWN" then "Unknown" else [customer_segment], type text)
 				in
-				    dim_customer_Table
+				    AddedSegmentLabel
 

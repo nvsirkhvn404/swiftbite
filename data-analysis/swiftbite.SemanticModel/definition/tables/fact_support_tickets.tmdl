@@ -112,6 +112,24 @@ table fact_support_tickets
 
 		annotation SummarizationSetBy = Automatic
 
+	column issue_type_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: b75b184a-690e-4815-8ecd-643e7ff8583e
+		summarizeBy: none
+		sourceColumn: issue_type_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 1c18b44e-adb1-439c-8d4e-7032633c4d85
+		summarizeBy: none
+		sourceColumn: priority_label
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fact_support_tickets = m
 		mode: directQuery
 		source =
@@ -119,7 +137,9 @@ table fact_support_tickets
 				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
 				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
 				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
-				    fact_support_tickets_Table = gold_Schema{[Name="fact_support_tickets",Kind="Table"]}[Data]
+				    fact_support_tickets_Table = gold_Schema{[Name="fact_support_tickets",Kind="Table"]}[Data],
+				    AddedIssueLabel = Table.AddColumn(fact_support_tickets_Table, "issue_type_label", each if [issue_type] = "LATE_DELIVERY" then "Late Delivery" else if [issue_type] = "APP_PROBLEM" then "App Problem" else if [issue_type] = "PAYMENT_ISSUE" then "Payment Issue" else if [issue_type] = "WRONG_ITEM" then "Wrong Item" else if [issue_type] = "REFUND_REQUEST" then "Refund Request" else if [issue_type] = "OTHER" then "Other" else [issue_type], type text),
+				    AddedPriorityLabel = Table.AddColumn(AddedIssueLabel, "priority_label", each if [priority] = "LOW" then "Low" else if [priority] = "MEDIUM" then "Medium" else if [priority] = "HIGH" then "High" else if [priority] = "URGENT" then "Urgent" else [priority], type text)
 				in
-				    fact_support_tickets_Table
+				    AddedPriorityLabel
 

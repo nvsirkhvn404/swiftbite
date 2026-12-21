@@ -23,10 +23,10 @@
                       "Entity": "dim_customer"
                     }
                   },
-                  "Property": "customer_segment"
+                  "Property": "customer_segment_label"
                 }
               },
-              "queryRef": "dim_customer.customer_segment",
+              "queryRef": "dim_customer.customer_segment_label",
               "nativeQueryRef": "Customer Segment",
               "active": true,
               "displayName": "Customer Segment"

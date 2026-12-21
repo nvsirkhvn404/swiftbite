@@ -23,12 +23,13 @@
                       "Entity": "fact_orders"
                     }
                   },
-                  "Property": "order_status"
+                  "Property": "order_status_label"
                 }
               },
-              "queryRef": "fact_orders.order_status",
+              "queryRef": "fact_orders.order_status_label",
               "nativeQueryRef": "Order Status",
-              "active": true
+              "active": true,
+              "displayName": "Order Status"
             }
           ]
         },

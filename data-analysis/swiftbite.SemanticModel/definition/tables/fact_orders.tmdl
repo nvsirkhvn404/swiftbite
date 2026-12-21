@@ -235,6 +235,33 @@ table fact_orders
 
 		annotation SummarizationSetBy = Automatic
 
+	column order_status_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 23def105-2394-49e2-8883-715a603c8533
+		summarizeBy: none
+		sourceColumn: order_status_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancellation_reason_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 0aa51457-c048-4e53-9140-23b46216bada
+		summarizeBy: none
+		sourceColumn: cancellation_reason_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method_label
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: ece25296-16ad-4279-a7de-39200e63a24e
+		summarizeBy: none
+		sourceColumn: payment_method_label
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fact_orders = m
 		mode: directQuery
 		source =
@@ -242,7 +269,10 @@ table fact_orders
 				    Source = DatabricksMultiCloud.Catalogs("dbc-8f67d0eb-e2ee.cloud.databricks.com", "/sql/1.0/warehouses/34998fcba3179841", null),
 				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
 				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
-				    fact_orders_Table = gold_Schema{[Name="fact_orders",Kind="Table"]}[Data]
+				    fact_orders_Table = gold_Schema{[Name="fact_orders",Kind="Table"]}[Data],
+				    AddedOrderStatusLabel = Table.AddColumn(fact_orders_Table, "order_status_label", each if [order_status] = "DELIVERED" then "Delivered" else if [order_status] = "CANCELLED" then "Cancelled" else if [order_status] = "REJECTED" then "Rejected" else if [order_status] = "FAILED" then "Failed" else if [order_status] = "PENDING" then "Pending" else [order_status], type text),
+				    AddedCancellationLabel = Table.AddColumn(AddedOrderStatusLabel, "cancellation_reason_label", each if [cancellation_reason] = "CUSTOMER_CANCELLED" then "Customer Cancelled" else if [cancellation_reason] = "NO_DRIVER_AVAILABLE" then "No Driver Available" else if [cancellation_reason] = "RESTAURANT_DELAY" then "Restaurant Delay" else if [cancellation_reason] = "SYSTEM_ERROR" then "System Error" else if [cancellation_reason] = "DRIVER_CANCELLED" then "Driver Cancelled" else if [cancellation_reason] = "PAYMENT_FAILURE" then "Payment Failure" else [cancellation_reason], type text),
+				    AddedPaymentLabel = Table.AddColumn(AddedCancellationLabel, "payment_method_label", each if [payment_method] = "UPI" then "UPI" else if [payment_method] = "DEBIT_CARD" then "Debit Card" else if [payment_method] = "WALLET" then "Wallet" else if [payment_method] = "CREDIT_CARD" then "Credit Card" else if [payment_method] = "CASH" then "Cash" else if [payment_method] = "NET_BANKING" then "Net Banking" else [payment_method], type text)
 				in
-				    fact_orders_Table
+				    AddedPaymentLabel
 

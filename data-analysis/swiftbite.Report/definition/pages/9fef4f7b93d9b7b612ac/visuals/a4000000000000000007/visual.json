@@ -23,12 +23,13 @@
                       "Entity": "fact_orders"
                     }
                   },
-                  "Property": "payment_method"
+                  "Property": "payment_method_label"
                 }
               },
-              "queryRef": "fact_orders.payment_method",
-              "nativeQueryRef": "payment_method",
-              "active": true
+              "queryRef": "fact_orders.payment_method_label",
+              "nativeQueryRef": "Payment Method",
+              "active": true,
+              "displayName": "Payment Method"
             }
           ]
         },
@@ -149,7 +150,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#111827'"
+                      "Value": "'#001544'"
                     }
                   }
                 }

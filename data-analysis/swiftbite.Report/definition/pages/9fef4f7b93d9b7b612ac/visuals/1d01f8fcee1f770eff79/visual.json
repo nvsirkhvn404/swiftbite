@@ -23,10 +23,10 @@
                       "Entity": "fact_support_tickets"
                     }
                   },
-                  "Property": "issue_type"
+                  "Property": "issue_type_label"
                 }
               },
-              "queryRef": "fact_support_tickets.issue_type",
+              "queryRef": "fact_support_tickets.issue_type_label",
               "nativeQueryRef": "Issue Type",
               "active": true,
               "displayName": "Issue Type"
