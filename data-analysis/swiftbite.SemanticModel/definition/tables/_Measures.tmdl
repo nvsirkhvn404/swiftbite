@@ -12,129 +12,129 @@ table _Measures
 			RETURN
 			    COUNTROWS ( Customers )
 		formatString: #,##0
-		displayFolder: 05 Customers & Retention
+		displayFolder: 04 Customers & Retention
 		lineageTag: eb0206b3-4f3b-4254-8526-f488b44144a9
 
 	measure 'Total Orders' = COUNTROWS(fact_orders)
 		formatString: #,##0
-		displayFolder: 01 Revenue & Orders
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: 1aac60f4-1fe4-4b14-b83b-fcf5d9f78eac
 
 	measure 'Delivered Orders' = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "DELIVERED")
 		formatString: #,##0
-		displayFolder: 01 Revenue & Orders
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: cfc4a1fc-279f-415d-8a60-fa09757f2079
 
 	measure 'Delivered GMV' = CALCULATE(SUM(fact_orders[total_amount]), fact_orders[order_status] = "DELIVERED")
 		formatString: ₹#,##0
-		displayFolder: 01 Revenue & Orders
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: 0aa3e7d7-a8b4-4f5c-97c9-d4996dc6aea4
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
 
 	measure 'Average Order Value' = DIVIDE([Delivered GMV], [Delivered Orders])
 		formatString: ₹#,##0
-		displayFolder: 01 Revenue & Orders
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: 248dce7c-3fbc-44a4-b974-4333ea10b869
 
 	measure 'On-Time Deliveries' = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "DELIVERED", fact_orders[actual_delivery_minutes] <= fact_orders[estimated_delivery_minutes])
 		formatString: #,##0
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: 779d5225-6b76-4c88-8f99-c631f07d1b74
 
 	measure 'On-Time Rate %' = DIVIDE([On-Time Deliveries], [Delivered Orders])
 		formatString: 0.0%
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: 7d24fe85-4769-48c5-bc88-2324662de5ba
 
 	measure 'Avg Delivery Time (min)' = CALCULATE(AVERAGE(fact_orders[actual_delivery_minutes]), fact_orders[order_status] = "DELIVERED")
 		formatString: 0.0
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: f0318b67-d169-4600-b0a4-74435b708ed2
 
 	measure 'Avg Delivery Delay (min)' = CALCULATE(AVERAGEX(fact_orders, fact_orders[actual_delivery_minutes] - fact_orders[estimated_delivery_minutes]), fact_orders[order_status] = "DELIVERED")
 		formatString: 0.0;-0.0
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: 8afd502b-4f38-43e7-8df7-1a238fb363f2
 
 	measure 'Cancellation Rate %' = DIVIDE([Cancelled Orders], [Total Orders])
 		formatString: 0.0%
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: dd66f437-42f8-4596-be70-552fdd98825c
 
 	measure 'Active Restaurants' = CALCULATE(DISTINCTCOUNT(fact_orders[restaurant_sk]), fact_orders[restaurant_sk] <> -1)
 		formatString: #,##0
-		displayFolder: 04 Restaurants & Drivers
+		displayFolder: 03 Restaurants & Drivers
 		lineageTag: 5a4dbd53-29a4-4308-a405-d2336d10cdff
 
 	measure 'Active Drivers' = CALCULATE(DISTINCTCOUNT(fact_orders[driver_sk]), fact_orders[driver_sk] <> -1)
 		formatString: #,##0
-		displayFolder: 04 Restaurants & Drivers
+		displayFolder: 03 Restaurants & Drivers
 		lineageTag: 3b5c827a-e724-4d9a-b4cf-0eeecfcb9f38
 
 	measure 'Repeat Customer Rate %' = VAR OrdersPerCustomer = SUMMARIZE(FILTER(fact_orders, fact_orders[customer_sk] <> -1), dim_customer[customer_id], "OrderCount", COUNTROWS(fact_orders)) VAR RepeatCustomers = COUNTROWS(FILTER(OrdersPerCustomer, [OrderCount] > 1)) RETURN DIVIDE(RepeatCustomers, COUNTROWS(OrdersPerCustomer))
 		formatString: 0.0%
-		displayFolder: 05 Customers & Retention
+		displayFolder: 04 Customers & Retention
 		lineageTag: e7a1b3a1-43b1-4a9c-94df-4ce5b6e62469
 
 	measure 'Orders with Promo' = CALCULATE(COUNTROWS(fact_orders), fact_orders[promo_code] <> BLANK())
 		formatString: #,##0
-		displayFolder: 06 Promotions
+		displayFolder: 05 Promotions
 		lineageTag: 536265be-5017-4df5-bd92-0e30e3db4942
 
 	measure 'Promo Usage Rate %' = DIVIDE([Orders with Promo], [Total Orders])
 		formatString: 0.0%
-		displayFolder: 06 Promotions
+		displayFolder: 05 Promotions
 		lineageTag: 331715a6-0845-414a-ac4a-3ce5b4063566
 
 	measure 'AOV with Promo' = CALCULATE([Average Order Value], fact_orders[promo_code] <> BLANK())
 		formatString: ₹#,##0
-		displayFolder: 06 Promotions
+		displayFolder: 05 Promotions
 		lineageTag: 0fe0d0cc-05eb-4666-86fb-85bebb9f83da
 
 	measure 'AOV without Promo' = CALCULATE([Average Order Value], ISBLANK(fact_orders[promo_code]))
 		formatString: ₹#,##0
-		displayFolder: 06 Promotions
+		displayFolder: 05 Promotions
 		lineageTag: 02aa2628-f348-48b4-a99b-8e8dd28acdbc
 
 	measure 'Total Tickets' = COUNTROWS(fact_support_tickets)
 		formatString: #,##0
-		displayFolder: 07 Support
+		displayFolder: 06 Customer Support
 		lineageTag: 1eb4f9e1-a4c3-4b11-acb7-e5285dba9062
 
 	measure 'Resolution Rate %' = DIVIDE(CALCULATE(COUNTROWS(fact_support_tickets), fact_support_tickets[resolution_status] = "RESOLVED"), [Total Tickets])
 		formatString: 0.0%
-		displayFolder: 07 Support
+		displayFolder: 06 Customer Support
 		lineageTag: a1a7d8bc-283b-4dc5-b868-e234e7069faf
 
 	measure 'Average CSAT' = AVERAGE(fact_support_tickets[customer_satisfaction])
 		formatString: 0.00
-		displayFolder: 07 Support
+		displayFolder: 06 Customer Support
 		lineageTag: 9c3b9063-795f-44b1-bf0c-c1cd87da7565
 
 	measure 'Cancelled Orders' = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "CANCELLED")
 		formatString: #,##0
-		displayFolder: 01 Revenue & Orders
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: b576bec6-9121-4ead-96d9-2fba5ba234ee
 
 	measure 'Avg Restaurant Rating' = CALCULATE(AVERAGE(dim_restaurant[rating]), dim_restaurant[restaurant_sk] <> -1)
 		formatString: 0.00
-		displayFolder: 04 Restaurants & Drivers
+		displayFolder: 03 Restaurants & Drivers
 		lineageTag: 2c6c4eca-cb87-4a5f-8cc9-ddc6f069d00d
 
 	measure 'Avg Driver Rating' = CALCULATE(AVERAGE(dim_driver[rating]), dim_driver[driver_sk] <> -1)
 		formatString: 0.00
-		displayFolder: 04 Restaurants & Drivers
+		displayFolder: 03 Restaurants & Drivers
 		lineageTag: 4bcf24fd-d0d0-4670-8e62-bcb711859b42
 
 	measure 'Promo AOV Lift %' = DIVIDE([AOV with Promo] - [AOV without Promo], [AOV without Promo])
 		formatString: 0.0%
-		displayFolder: 06 Promotions
+		displayFolder: 05 Promotions
 		lineageTag: 9d0cce80-d921-4166-a776-2d95d302658e
 
 	measure 'Ticket Rate per 100 Orders' = DIVIDE([Total Tickets], [Total Orders]) * 100
 		formatString: 0.0
-		displayFolder: 07 Support
+		displayFolder: 06 Customer Support
 		lineageTag: 19649f45-dc92-4555-8d21-8593ac17be48
 
 	measure 'Count Active Filters' =
@@ -146,7 +146,7 @@ table _Measures
 			VAR date_filter = IF(ISFILTERED(DateTable[Date]), 1, 0)
 			VAR filter_count = customer_segment + city_name + cuisine_primary + payment_method + date_filter
 			RETURN "Filters (" & filter_count & ")"
-		displayFolder: Support
+		displayFolder: 98 Filters
 		lineageTag: f820a18a-9344-44fc-8d4d-eab47e1febbb
 
 	measure 'Count Active Filters Tooltip' =
@@ -162,7 +162,7 @@ table _Measures
 			VAR filter_label_show = CONCATENATEX(filter_table, [Value], ", ")
 			
 			RETURN "Active Filter(s): " & IF(filter_label_show<>BLANK(), filter_label_show, "None")
-		displayFolder: Support
+		displayFolder: 98 Filters
 		lineageTag: 43194fbe-84e8-4494-aeac-eb8776aff1b2
 
 	measure 'Platform Revenue' =
@@ -175,7 +175,7 @@ table _Measures
 			    fact_orders[order_status] = "DELIVERED"
 			)
 		formatString: ₹#,##0
-		displayFolder: 01 Revenue & Orders
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: b0000000-0000-4000-8000-000000000001
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
@@ -191,22 +191,22 @@ table _Measures
 			RETURN
 			    AVERAGEX ( Months, [Delivered GMV] )
 		formatString: ₹#,##0
-		displayFolder: 02 KPIs\Delivered GMV
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: b0000000-0000-4000-8000-000000000003
 
 	measure 'Surge Order Rate %' = DIVIDE(CALCULATE(COUNTROWS(fact_orders), fact_orders[surge_fee] > 0, fact_orders[order_status] = "DELIVERED"), [Delivered Orders])
 		formatString: 0.0%
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: b0000000-0000-4000-8000-000000000004
 
 	measure 'No Driver Orders' = CALCULATE(COUNTROWS(fact_orders), fact_orders[driver_sk] = -1, fact_orders[order_status] <> "CANCELLED")
 		formatString: #,##0
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: b0000000-0000-4000-8000-000000000014
 
 	measure 'No Driver Rate %' = DIVIDE([No Driver Orders], [Total Orders] - [Cancelled Orders])
 		formatString: 0.0%
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: b0000000-0000-4000-8000-000000000015
 
 	measure 'Late Rate %' =
@@ -214,79 +214,79 @@ table _Measures
 			RETURN
 			    IF ( ISBLANK ( OnTime ), BLANK (), 1 - OnTime )
 		formatString: 0.0%
-		displayFolder: 03 Delivery & Operations
+		displayFolder: 02 Delivery & Operations
 		lineageTag: b0000000-0000-4000-8000-000000000016
 
 	measure 'Revenue per Restaurant' = DIVIDE([Delivered GMV], [Active Restaurants])
 		formatString: ₹#,##0
-		displayFolder: 04 Restaurants & Drivers
+		displayFolder: 03 Restaurants & Drivers
 		lineageTag: b0000000-0000-4000-8000-000000000006
 
 	measure 'Revenue per Customer' = DIVIDE([Delivered GMV], [Total Customers])
 		formatString: ₹#,##0
-		displayFolder: 05 Customers & Retention
+		displayFolder: 04 Customers & Retention
 		lineageTag: b0000000-0000-4000-8000-000000000009
 
 	measure 'Orders per Customer' = DIVIDE([Delivered Orders], [Total Customers])
 		formatString: 0.0
-		displayFolder: 05 Customers & Retention
+		displayFolder: 04 Customers & Retention
 		lineageTag: b0000000-0000-4000-8000-00000000000a
 
 	measure 'Unresolved Tickets' = CALCULATE(COUNTROWS(fact_support_tickets), fact_support_tickets[resolution_status] <> "RESOLVED")
 		formatString: #,##0
-		displayFolder: 07 Support
+		displayFolder: 06 Customer Support
 		lineageTag: b0000000-0000-4000-8000-00000000000e
 
 	measure 'Avg Resolution Hours' = CALCULATE(AVERAGEX(fact_support_tickets, DATEDIFF(fact_support_tickets[created_timestamp], fact_support_tickets[resolved_timestamp], MINUTE)), fact_support_tickets[resolution_status] = "RESOLVED") / 60
 		formatString: 0.0
-		displayFolder: 07 Support
+		displayFolder: 06 Customer Support
 		lineageTag: b0000000-0000-4000-8000-00000000000f
 
 	measure 'Payment Success Rate %' = DIVIDE(CALCULATE(COUNTROWS(fact_payments), fact_payments[payment_status] = "SUCCESS"), COUNTROWS(fact_payments))
 		formatString: 0.0%
-		displayFolder: 08 Payments
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: b0000000-0000-4000-8000-000000000010
 
 	measure 'HTML Font' =
 			
 			"font-family:system-ui,-apple-system,Segoe UI,sans-serif;"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Styles
 		lineageTag: 55c20a5a-b594-4b14-b593-3d82fc3fdcbc
 
 	measure 'HTML Label' =
 			
 			"font-size:12px;font-weight:600;color:#6E6E73;"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Styles
 		lineageTag: 9c8b559c-795b-465e-99b1-7163101d7b58
 
 	measure 'HTML Big' =
 			
 			"font-size:28px;font-weight:700;line-height:1.05;letter-spacing:-0.02em;color:#1D1D1F;font-variant-numeric:tabular-nums;"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Styles
 		lineageTag: b8f9533d-b3e8-4894-aabb-e19b469ddced
 
 	measure 'HTML Pill' =
 			
 			"display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Styles
 		lineageTag: d25e8a0f-9157-46c5-96ec-a9bcce0cb13f
 
 	measure 'HTML Track' =
 			
 			"height:8px;background:#E8E8ED;border-radius:4px;overflow:hidden;"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Styles
 		lineageTag: b3a1aa2f-632e-492f-9b40-acca606b91e4
 
 	measure 'HTML Bar' =
 			
 			"height:100%;background:#0044FF;border-radius:4px;"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Styles
 		lineageTag: 0ef14af7-6b8d-40ff-8de0-afffca41f8dd
 
 	measure 'Take Rate %' =
 			
 			DIVIDE ( [Platform Revenue], [Delivered GMV] )
-		displayFolder: 99 HTML
+		displayFolder: 01 Revenue, Orders & Payments
 		lineageTag: 80eb4005-9943-49b3-8d3f-7268cedef885
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
@@ -304,7 +304,7 @@ table _Measures
 			        SUMX ( Top10, [Delivered GMV] ),
 			        CALCULATE ( [Delivered GMV], ALLSELECTED ( dim_restaurant ) )
 			    )
-		displayFolder: 99 HTML
+		displayFolder: 03 Restaurants & Drivers
 		lineageTag: d60b5da9-0ed3-4113-9dab-b826caa2eec3
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
@@ -327,7 +327,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: c021a309-02a2-4f8e-8008-d1a8537d4859
 
 	measure 'HTML KPI Total Orders' =
@@ -348,7 +348,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 88a06d3b-87b6-46f3-a362-e198cdbb4400
 
 	measure 'HTML KPI Average Order Value' =
@@ -369,7 +369,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: ab0395cb-3ae0-473b-afe4-4cc3584ce4e6
 
 	measure 'HTML KPI Cancellation Rate' =
@@ -390,7 +390,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: cf88375c-eb59-40b8-8b1b-4391c0572e6a
 
 	measure 'HTML KPI Platform Revenue' =
@@ -411,7 +411,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 25cb4221-adcf-46d7-b54d-13976e376ed9
 
 	measure 'HTML KPI Take Rate' =
@@ -432,7 +432,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 260f1afe-3fe1-4654-b005-0bada036aae6
 
 	measure 'HTML Top Restaurants' =
@@ -463,7 +463,7 @@ table _Measures
 			    "<div style='width:72px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
 			    "", [@v], DESC
 			) & "</div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: d8f6c90b-cf85-4434-bd61-97b7df7cbf63
 
 	measure 'HTML KPI Avg Delivery Time' =
@@ -484,7 +484,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: f964d4c7-10e8-49e0-8213-050a78417cb4
 
 	measure 'HTML KPI On-Time Rate' =
@@ -505,7 +505,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 443acc01-f665-4217-b5a7-61b20e72154f
 
 	measure 'HTML KPI No Driver Rate' =
@@ -526,7 +526,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 1e4f08a5-94eb-49cd-b2c3-4bb9f72c876d
 
 	measure 'HTML KPI Active Restaurants' =
@@ -547,7 +547,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: f5a4b133-21e9-4b75-9f4c-3f3ac8b2f1f9
 
 	measure 'HTML KPI Revenue per Restaurant' =
@@ -568,7 +568,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 818c0ee9-adcb-45f1-8f74-d25dc2956e70
 
 	measure 'HTML KPI Active Drivers' =
@@ -589,7 +589,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: f917508f-b32c-4d60-8fc1-adf6d5acdd8a
 
 	measure 'HTML KPI Customers' =
@@ -610,7 +610,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: f340a410-0718-4ae0-9a5a-e589ed6c927b
 
 	measure 'HTML KPI Repeat Rate' =
@@ -631,7 +631,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: e5c85341-3df4-497a-b55f-f5d62ae97408
 
 	measure 'HTML KPI Revenue per Customer' =
@@ -652,7 +652,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 4e67dc42-7c8c-4050-ad58-14d7de3c94ac
 
 	measure 'HTML KPI Orders per Customer' =
@@ -673,7 +673,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: c254e265-61d9-4634-a082-99595e239a97
 
 	measure 'HTML GMV by City' =
@@ -695,7 +695,7 @@ table _Measures
 			    "<div style='width:104px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & " · " & FORMAT ( DIVIDE ( [@v], Tot ), "0%" ) & "</div></div>",
 			    "", [@v], DESC
 			) & "</div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: c22ec13f-ed9c-4fa8-a332-84b0b2650747
 
 	measure 'HTML Support Scorecard' =
@@ -718,7 +718,7 @@ table _Measures
 			    "<div style='" & [HTML Label] & "margin-top:2px'>" & [@l] & "</div></div>",
 			    "", [@i], ASC
 			) & "</div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: dc9e8e41-d9fa-4e52-ae93-8bdcae4038e2
 
 	measure 'HTML GMV by Cuisine' =
@@ -739,7 +739,7 @@ table _Measures
 			    "<div style='width:72px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "#,0" ) & "</div></div>",
 			    "", [@v], DESC
 			) & "</div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: e70778f1-b87e-402d-9a04-1e02d9e8c07b
 
 	measure 'HTML CSAT by Issue' =
@@ -759,7 +759,7 @@ table _Measures
 			    "<div style='width:40px;text-align:right;font-weight:600'>" & FORMAT ( [@v], "0.0" ) & "</div></div>",
 			    "", [@v], ASC
 			) & "</div>""
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: 7787db23-1c00-4379-92b5-a4385f35ff4e
 
 	measure 'HTML Promo Effect' =
@@ -780,7 +780,7 @@ table _Measures
 			    "<div style='" & [HTML Label] & "margin-top:2px'>" & [@l] & "</div></div>",
 			    "", [@i], ASC
 			) & "</div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: d8397edf-ce7c-48e6-871b-71647a8109a9
 
 	measure 'HTML Supply Health' =
@@ -800,7 +800,7 @@ table _Measures
 			    "<div style='" & [HTML Big] & "margin-top:4px'>" & [@v] & "</div></div>",
 			    "", [@i], ASC
 			) & "</div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: c547c80d-961f-4a15-b78c-04096a9372be
 
 	measure 'HTML City Scorecard' =
@@ -832,7 +832,7 @@ table _Measures
 			    "<td style='" & Td & "'>" & FORMAT ( [@c], "0.0%" ) & "</td></tr>",
 			    "", [@l], DESC
 			) & "</table></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: b8b5718d-6d63-4c6d-aef9-d9103881205f
 
 	measure 'HTML At-Risk Restaurants' =
@@ -867,7 +867,7 @@ table _Measures
 			        "", [@v], DESC
 			    ) & "</table></div>"
 			)
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\Visuals
 		lineageTag: 3cafef79-7b6b-4e2c-b681-839ee4a0dfcd
 
 	measure 'HTML KPI Surge Order Rate' =
@@ -885,7 +885,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:#F2F2F7;color:#6E6E73'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 731eeb14-7ada-455b-b291-2cc865eeaf52
 
 	measure 'HTML KPI Restaurant Rating' =
@@ -906,7 +906,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 18b3fff4-8f45-4ccc-98b3-9f3d9ea97719
 
 	measure 'HTML KPI Payment Success Rate' =
@@ -927,7 +927,7 @@ table _Measures
 			"<div style='" & [HTML Big] & "'>" & V & "</div>" &
 			"<div style='" & [HTML Pill] & "background:" & Bg & ";color:" & Fg & "'>" & Txt & "</div>" &
 			"</div></div>"
-		displayFolder: 99 HTML
+		displayFolder: 99 HTML\KPI Cards
 		lineageTag: 47abac79-b82e-496b-95f6-8c793f5cba6c
 
 	column Column
