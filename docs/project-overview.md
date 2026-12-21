@@ -22,7 +22,7 @@ The data includes customers, restaurants, drivers, orders, payments, delivery ev
 - `-1` unknown members so facts never have null foreign keys.
 - Basic fact-grain and referential-integrity checks.
 - `OPTIMIZE ... ZORDER` for file layout.
-- A four-page Power BI dashboard over the Gold star schema, with DirectQuery and 121 DAX measures.
+- A four-page Power BI dashboard over the Gold star schema, with DirectQuery and 75 DAX measures.
 
 ## Source files
 

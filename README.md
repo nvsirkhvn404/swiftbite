@@ -10,7 +10,7 @@ The project uses synthetic food delivery data to build a data pipeline with a Me
 
 ## Dashboard
 
-The dashboard reads `swiftbite.gold` with DirectQuery and uses 121 DAX measures. Each page has its own filter pane for date, city, cuisine, customer segment, and payment method.
+The dashboard reads `swiftbite.gold` with DirectQuery and uses 75 DAX measures. Each page has its own filter pane for date, city, cuisine, customer segment, and payment method.
 
 | Executive Overview | Operations & Delivery |
 |:---:|:---:|
@@ -68,7 +68,6 @@ SwiftBite/
 │   ├── swiftbite.pbip
 │   ├── swiftbite.Report/
 │   ├── swiftbite.SemanticModel/
-│   ├── THIRD_PARTY_NOTICES.md
 │   └── README.md
 │
 ├── data-engineering/
@@ -194,7 +193,6 @@ LIMIT 10;
 - [Data Quality](docs/data-quality.md)
 - [Data Model](docs/data-model.md)
 - [Data Analysis and Dashboard](data-analysis/README.md)
-- [Third-Party Notices](data-analysis/THIRD_PARTY_NOTICES.md)
 
 ---
 

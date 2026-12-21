@@ -108,13 +108,13 @@ The Gold tables feed the Power BI semantic model in `data-analysis/`. The report
 - `dim_customer`, `dim_restaurant`, `dim_driver`, and `dim_city` relate to `fact_orders` through their surrogate keys.
 - `DateTable` is a calculated date table built from `dim_date` and relates to `fact_orders` through `date_sk`.
 - `fact_order_items`, `fact_payments`, and `fact_support_tickets` relate to `fact_orders` through `order_id`.
-- `_Measures` is a disconnected table that holds the DAX measures.
+- `_Measures` is a disconnected table that holds the 75 DAX measures, organized into display folders.
 
 See [Data Analysis and Dashboard](../data-analysis/README.md) for the report pages and model details.
 
 ## Limitations
 
-- The pass-through fact tables do not have dimension keys or measures yet.
+- The pass-through fact tables do not have surrogate dimension keys. Payment and support measures exist in `_Measures`, while `fact_order_items` has no measures yet.
 - `dim_city` is a hardcoded list. Cities outside the list resolve to `-1`. A real project would load the list from a reference table.
 - `fact_orders` is rebuilt in full on each run. This is deliberate at the current data size.
 - The customer SCD2 keeps one row per `customer_id` and `signup_timestamp`. If the source sends two different snapshots with the same timestamp, the latest ingested copy wins.
