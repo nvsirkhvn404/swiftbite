@@ -872,7 +872,7 @@ table _Measures
 			    "<div><div style='" & [HTML Label] & "'>" & [@l] & "</div>" &
 			    "<div style='" & [HTML Big] & "margin-top:4px'>" & [@v] & "</div></div>",
 			    "", [@i], ASC
-			) & "</div>""
+			) & "</div>"
 		displayFolder: 99 HTML\Visuals
 		lineageTag: c547c80d-961f-4a15-b78c-04096a9372be
 
