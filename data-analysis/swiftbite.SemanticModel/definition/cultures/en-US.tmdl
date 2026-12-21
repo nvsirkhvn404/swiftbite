@@ -84,19 +84,7 @@ cultureInfo en-US
 			          "ConceptualProperty": "payment_method"
 			        }
 			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Payment Method": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
+			      "State": "Generated"
 			    },
 			    "table_measures.avg_delivery_time_min": {
 			      "Definition": {
