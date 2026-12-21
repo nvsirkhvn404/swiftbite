@@ -142,7 +142,7 @@ table _Measures
 			VAR customer_segment = IF(ISFILTERED(dim_customer[customer_segment]), 1, 0)
 			VAR city_name = IF(ISFILTERED(dim_city[city_name]), 1, 0)
 			VAR cuisine_primary = IF(ISFILTERED(dim_restaurant[cuisine_primary]), 1, 0)
-			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method]), 1, 0)
+			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method_label]), 1, 0)
 			VAR date_filter = IF(ISFILTERED(DateTable[Date]), 1, 0)
 			VAR filter_count = customer_segment + city_name + cuisine_primary + payment_method + date_filter
 			RETURN "Filters (" & filter_count & ")"
@@ -154,7 +154,7 @@ table _Measures
 			VAR customer_segment = IF(ISFILTERED(dim_customer[customer_segment]), "Customer Segment", BLANK())
 			VAR city = IF(ISFILTERED(dim_city[city_name]), "City", BLANK())
 			VAR cuisine = IF(ISFILTERED(dim_restaurant[cuisine_primary]), "Cuisine", BLANK())
-			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method]), "Payment Method", BLANK())
+			VAR payment_method = IF(ISFILTERED(fact_orders[payment_method_label]), "Payment Method", BLANK())
 			VAR date_filter = IF(ISFILTERED(DateTable[Date]), "Date", BLANK())
 			
 			VAR filter_list = {customer_segment, city, cuisine, payment_method, date_filter}
@@ -260,7 +260,7 @@ table _Measures
 
 	measure 'HTML Font' =
 			
-			"font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;"
+			"font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;"
 		displayFolder: 99 HTML\Styles
 		lineageTag: 55c20a5a-b594-4b14-b593-3d82fc3fdcbc
 
@@ -872,7 +872,7 @@ table _Measures
 			    "<div><div style='" & [HTML Label] & "'>" & [@l] & "</div>" &
 			    "<div style='" & [HTML Big] & "margin-top:4px'>" & [@v] & "</div></div>",
 			    "", [@i], ASC
-			) & "</div>"
+			) & "</div>""
 		displayFolder: 99 HTML\Visuals
 		lineageTag: c547c80d-961f-4a15-b78c-04096a9372be
 

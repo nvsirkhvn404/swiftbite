@@ -138,7 +138,7 @@ table fact_support_tickets
 				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
 				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
 				    fact_support_tickets_Table = gold_Schema{[Name="fact_support_tickets",Kind="Table"]}[Data],
-				    AddedIssueLabel = Table.AddColumn(fact_support_tickets_Table, "issue_type_label", each if [issue_type] = "LATE_DELIVERY" then "Late Delivery" else if [issue_type] = "APP_PROBLEM" then "App Problem" else if [issue_type] = "PAYMENT_ISSUE" then "Payment Issue" else if [issue_type] = "WRONG_ITEM" then "Wrong Item" else if [issue_type] = "REFUND_REQUEST" then "Refund Request" else if [issue_type] = "OTHER" then "Other" else [issue_type], type text),
+				    AddedIssueLabel = Table.AddColumn(fact_support_tickets_Table, "issue_type_label", each if [issue_type] = "LATE_DELIVERY" then "Late Delivery" else if [issue_type] = "APP_PROBLEM" then "App Problem" else if [issue_type] = "PAYMENT_ISSUE" then "Payment Issue" else if [issue_type] = "FOOD_QUALITY" then "Food Quality" else if [issue_type] = "WRONG_ITEM" then "Wrong Item" else if [issue_type] = "REFUND_REQUEST" then "Refund Request" else if [issue_type] = "DRIVER_BEHAVIOR" then "Driver Behavior" else if [issue_type] = "MISSING_ITEM" then "Missing Item" else if [issue_type] = "RESTAURANT_ISSUE" then "Restaurant Issue" else if [issue_type] = "OTHER" then "Other" else [issue_type], type text),
 				    AddedPriorityLabel = Table.AddColumn(AddedIssueLabel, "priority_label", each if [priority] = "LOW" then "Low" else if [priority] = "MEDIUM" then "Medium" else if [priority] = "HIGH" then "High" else if [priority] = "URGENT" then "Urgent" else [priority], type text)
 				in
 				    AddedPriorityLabel

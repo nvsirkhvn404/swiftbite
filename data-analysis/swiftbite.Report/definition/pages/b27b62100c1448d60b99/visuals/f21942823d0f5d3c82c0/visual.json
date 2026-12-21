@@ -23,11 +23,11 @@
                       "Entity": "fact_orders"
                     }
                   },
-                  "Property": "payment_method"
+                  "Property": "payment_method_label"
                 }
               },
-              "queryRef": "fact_orders.payment_method",
-              "nativeQueryRef": "payment_method",
+              "queryRef": "fact_orders.payment_method_label",
+              "nativeQueryRef": "Payment Method",
               "active": true
             }
           ]

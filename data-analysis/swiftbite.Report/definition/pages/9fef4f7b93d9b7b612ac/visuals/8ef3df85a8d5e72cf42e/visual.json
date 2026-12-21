@@ -4,10 +4,10 @@
   "position": {
     "x": 752,
     "y": 128,
-    "z": 13000,
+    "z": 12000,
     "height": 528,
     "width": 512,
-    "tabOrder": 11000
+    "tabOrder": 10000
   },
   "visualGroup": {
     "displayName": "Group 1",

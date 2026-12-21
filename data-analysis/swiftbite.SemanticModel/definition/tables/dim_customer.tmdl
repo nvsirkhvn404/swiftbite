@@ -121,7 +121,7 @@ table dim_customer
 				    swiftbite_Database = Source{[Name="swiftbite",Kind="Database"]}[Data],
 				    gold_Schema = swiftbite_Database{[Name="gold",Kind="Schema"]}[Data],
 				    dim_customer_Table = gold_Schema{[Name="dim_customer",Kind="Table"]}[Data],
-				    AddedSegmentLabel = Table.AddColumn(dim_customer_Table, "customer_segment_label", each if [customer_segment] = "REGULAR" then "Regular" else if [customer_segment] = "GOLD" then "Gold" else if [customer_segment] = "SUPER_SAVER" then "Super Saver" else if [customer_segment] = "UNKNOWN" then "Unknown" else [customer_segment], type text)
+				    AddedSegmentLabel = Table.AddColumn(dim_customer_Table, "customer_segment_label", each if [customer_segment] = null or [customer_segment] = "" or [customer_segment] = "UNKNOWN" then "Unknown" else if [customer_segment] = "REGULAR" then "Regular" else if [customer_segment] = "GOLD" then "Gold" else if [customer_segment] = "SUPER_SAVER" then "Super Saver" else if [customer_segment] = "NEW" then "New" else if [customer_segment] = "DORMANT" then "Dormant" else [customer_segment], type text)
 				in
 				    AddedSegmentLabel
 
